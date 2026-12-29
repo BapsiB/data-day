@@ -1,27 +1,36 @@
 {
+	// The two Debug configurations use Metro (started automatically if it isn't running).
+	// To debug JavaScript, press "j" in the Metro terminal to open React Native DevTools.
+	// The two Release configurations bundle the JavaScript into the app and don't need Metro.
 	"version": "0.2.0",
 	"configurations": [
 		{
-			"name": "Run Android",
+			"name": "Android: Debug",
+			"type": "node-terminal",
 			"request": "launch",
-			"type": "reactnative",
 			"cwd": "${workspaceFolder}",
-			"enableDebug": false,
-			"platform": "android"
+			"command": "npx react-native run-android --mode debug --active-arch-only"
 		},
 		{
-			"name": "Debug Android",
+			"name": "Android: Release",
+			"type": "node-terminal",
 			"request": "launch",
-			"type": "reactnative",
 			"cwd": "${workspaceFolder}",
-			"platform": "android"
+			"command": "npx react-native run-android --mode release --active-arch-only --no-packager"
 		},
 		{
-			"name": "Debug Android Hermes - Experimental",
+			"name": "iOS: Debug",
+			"type": "node-terminal",
 			"request": "launch",
-			"type": "reactnativedirect",
 			"cwd": "${workspaceFolder}",
-			"platform": "android"
+			"command": "npx react-native run-ios --mode Debug"
+		},
+		{
+			"name": "iOS: Release",
+			"type": "node-terminal",
+			"request": "launch",
+			"cwd": "${workspaceFolder}",
+			"command": "npx react-native run-ios --mode Release --no-packager"
 		}
 	]
 }
