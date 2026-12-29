@@ -1,115 +1,100 @@
-import React, {useEffect, useState} from "react";
-import { View, Text, StyleSheet } from "react-native";
-import sharedConstants from "../sharedConstants.js";
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Theme from '../theme';
 import Utils from '../utils.js';
+import { dayNumber, formatDay } from './landscape/geometry';
+import { getPoints, isColourQuestion, isYesNoQuestion } from './landscape/questionValues';
 
-const TextDataExtraction = (props) => {
+const LAST_DAYS = 30;
+const MIN_ANSWERS = 8; // to give an average over the last days.
 
-    const [averageValue, setAverageValue] = useState(0);
-    const [averageValue30, setAverageValue30] = useState(0);
-    const [meanDeviation, setMeanDeviation] = useState(0);
+const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
 
-    const data = props.data;
-    const question = props.question;
-    const isColour = (question.type == sharedConstants.questionTypes.QUESTION_TYPE_COLOUR);
+/*
+* The key numbers of a question.
+*/
+const TextDataExtraction = ({ data, question }) => {
+  const points = getPoints(question, data);
+  if (!points.length) {
+    return null;
+  }
 
-    useEffect(() => {
-      if(isColour) {
-        extractColourDatas();
-      }
-      else {
-        extractNumberDatas();
-      }
-        
-    }, []);
+  const tiles = isColourQuestion(question) ? getColourTiles() : getNumberTiles();
+  tiles.push({ name: 'answers', text: String(points.length) });
+  tiles.push({ name: 'first answer', text: formatDay(points[0].day, true) });
 
-    function extractColourDatas() {
-      let hsvAv = {h:0, s:0, l:0};
-
-      for(let i = 0; i < data.length; i++) {
-        const value = data[i].value;
-        const hsv = Utils.hexToHSL(value);
-        hsvAv.h += hsv.h;
-        hsvAv.s += hsv.s;
-        hsvAv.l += hsv.l;
-      }
-
-      hsvAv.h = hsvAv.h / data.length;
-      hsvAv.s = hsvAv.s / data.length;
-      hsvAv.l = hsvAv.l / data.length;
-
-      const avStr = "hsl(" + hsvAv.h + "," + hsvAv.s + "%," + hsvAv.l + "%)";
-      setAverageValue(avStr);
+  function getNumberTiles() {
+    const values = points.map((p) => p.value);
+    const today = dayNumber(new Date());
+    const recent = points.filter((p) => p.day > today - LAST_DAYS && p.day <= today).map((p) => p.value);
+    const average = mean(values);
+    if (isYesNoQuestion(question)) {
+      const percent = (value) => Math.round(value * 100) + '%';
+      return [
+        { name: 'yes', text: percent(average) },
+        { name: 'yes, last 30 days', text: recent.length >= MIN_ANSWERS ? percent(mean(recent)) : 'not enough data' },
+      ];
     }
+    return [
+      { name: 'average', text: average.toFixed(1) },
+      { name: 'last 30 days', text: recent.length >= MIN_ANSWERS ? mean(recent).toFixed(1) : 'not enough data' },
+      { name: 'usual deviation', text: '± ' + mean(values.map((v) => Math.abs(v - average))).toFixed(1) },
+    ];
+  }
 
-    function extractNumberDatas() {
-        let lAverageValue = 0;
-        for(let i = 0; i < data.length; i++) {
-          const value = data[i].value;;
-          lAverageValue += value;
-        }
-        lAverageValue = lAverageValue / data.length;
-        setAverageValue(lAverageValue);
-    
-        let lMeanDeviation = 0;
-        for(let i = 0; i < data.length; i++) {
-          const value = data[i].value;;
-          lMeanDeviation += Math.abs(value - lAverageValue);
-        }
-        setMeanDeviation(lMeanDeviation / data.length);
-    
-        let lAverageValue30 = 0;
-        let valueCount = 0;
-        const dateToday = new Date(Date.now());
-        for(let i = 0; i < data.length; i++) {
-          if(Utils.getDayDifference(data[i].date, dateToday ) < 31) {
-            lAverageValue30 += data[i].value
-            valueCount++;
-          }
-        }
-        if(valueCount <= 7) {
-            lAverageValue30 = "not enough data";
-        }
-        else {
-            lAverageValue30 = lAverageValue30 / valueCount;
-          setAverageValue30(lAverageValue30.toFixed(1));
-        }
-      }
+  function getColourTiles() {
+    const colours = data.map((d) => Utils.hexToHSL(d.value)).filter((c) => Number.isFinite(c.h));
+    const average = (key) => mean(colours.map((c) => c[key]));
+    return [{ name: 'average colour', colour: `hsl(${average('h')}, ${average('s')}%, ${average('l')}%)` }];
+  }
 
-      function getFirstEntryDate() {
-        if(data[0]) {
-          return data[0].date.toLocaleString('en-GB',{day:'numeric', month:'short', year:"numeric"})
-        }
-        else return "";
-      }
-
-    return(
-        <View style={{flex:1, marginLeft:20}}>
-          {!isColour && <View>
-            <Text style={styles.valuesText}>{"average : " + averageValue.toFixed(1)}</Text>
-            <Text style={styles.valuesText}>{"average in the last month: " + averageValue30}</Text>
-            <Text style={styles.valuesText}>{"deviation : " + meanDeviation.toFixed(1)}</Text>
-          </View>}
-          {isColour && <View style={{flexDirection: "row"}}>
-            <Text style={styles.valuesText}>{"average colour : "}</Text>
-            <View style={{width:50, height:20, borderRadius:5, backgroundColor:averageValue}}></View>
-          </View>}
-          <View>
-            <Text style={styles.valuesText}>{"first entry : " + getFirstEntryDate()}</Text>
-            {/* <Text style={styles.valuesText}>{"evolution since the last 7 days : "}</Text> */}
-            <Text style={styles.valuesText}>{"total Entry : " + data.length}</Text>
-          </View>
+  return (
+    <View style={styles.container}>
+      {tiles.map((tile) => (
+        <View key={tile.name} style={styles.tile} accessible={true}>
+          <Text style={styles.name}>{tile.name}</Text>
+          {tile.colour
+            ? <View style={[styles.swatch, { backgroundColor: tile.colour }]} />
+            : <Text style={[styles.value, tile.text.length > 7 && styles.valueLong]}>{tile.text}</Text>}
         </View>
-    )
-}
+      ))}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
-  
-    valuesText: {
-      fontSize:16,
-      color:"black"
-    },
-
+  container: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    margin: -5,
+  },
+  tile: {
+    flexGrow: 1,
+    flexBasis: '28%',
+    minHeight: 74,
+    margin: 5,
+    padding: 13,
+    borderRadius: 18,
+    backgroundColor: Theme.card,
+    justifyContent: 'space-between',
+  },
+  name: {
+    fontFamily: Theme.font,
+    fontSize: 12,
+    color: Theme.inkSoft,
+  },
+  value: {
+    fontFamily: Theme.fontBold,
+    fontSize: 21,
+    color: Theme.ink,
+  },
+  valueLong: {
+    fontSize: 14,
+  },
+  swatch: {
+    height: 22,
+    borderRadius: 11,
+  },
 });
 
 export default TextDataExtraction;

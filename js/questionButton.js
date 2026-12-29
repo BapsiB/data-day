@@ -9,18 +9,15 @@ import HeaderDate from './headerDate';
 import Utils from './utils'
 import SimpleLineIcons from '@react-native-vector-icons/simple-line-icons';
 import Entypo from '@react-native-vector-icons/entypo';
-import QuestionButtonViz from './dataVizzScreen/questionButtonViz';
+import MiniMountain from './dataVizzScreen/landscape/miniMountain';
+import Theme from './theme';
 import Svg, { Path } from 'react-native-svg';
 
 const colourCircleAnswered = "#fff";
 const colourCircleNOTAnswered = "#fff";
-const colourTextCircleNOTAnswered = "#aaa";
-const colourTextCircleAnswered = "#444";
-const colourText = '#333';
-const colourTextAnswered = '#000';
-// const colourButtonBack = '#fff3f3';
-const colourButtonBack = '#f7f7f7';
-let colourButtonBackAnswered = '#fff';
+const colourTextCircleNOTAnswered = Theme.inkSoft;
+const colourTextCircleAnswered = Theme.ink;
+const mountainHeight = 62;
 
 const QuestionButton = ({title, navigation, questionId, changeCallback, editCallback, isEditMode, onDragStart, isBeingDragged}) => {
 
@@ -32,10 +29,7 @@ const QuestionButton = ({title, navigation, questionId, changeCallback, editCall
     const [answerNorm, setAnswerNorm] = useState(0);
     const [colourMarker, setColourMarker] = useState("#fff");
     const [question, setQuestion] = useState(null);
-
-    if(question) {
-      colourButtonBackAnswered = '#a3f3f3';//utils.increase_brightness(question.color, 70);
-    }
+    const [cardWidth, setCardWidth] = useState(0);
 
     useEffect(() => {
       HeaderDate.addChangeCallback("QuestionButton" + questionId, dateChange);
@@ -210,13 +204,18 @@ function displayMarkers() {
     }
   }
 
-  const colourTextEdit = Utils.increase_brightness(SharedConstants.coloursTheme.colourDarker, 50);
+  const colourTextEdit = Theme.inkSoft;
   const styleAns = isAnswered ? [styles.alreadyAnswered] : styles.notAlreadyAnswered;
 
   return (
   <View style={{marginVertical:0, flexBasis: '50%', height:110}}>
 
-      <View style={[styles.questionsButtons, styles.swipeContentContainerStyle, styleAns, { width: "90%", marginLeft: "5%" }, isEditMode && styles.editModeContainer,]}>
+      <View style={[styles.questionsButtons, styles.swipeContentContainerStyle, styleAns, { width: "90%", marginLeft: "5%" }, isEditMode && styles.editModeContainer,]}
+        onLayout={(e) => setCardWidth(e.nativeEvent.layout.width)}>
+        {question && !isEditMode && cardWidth > 0 && <View style={styles.mountain} pointerEvents="none">
+          <MiniMountain question={question} width={cardWidth} height={mountainHeight} upToDate={HeaderDate.getDate()}
+            fadeColour={isAnswered ? Theme.card : Theme.cardQuiet} />
+        </View>}
         <TouchableOpacity
           style={[
             styles.container,
@@ -231,7 +230,7 @@ function displayMarkers() {
           <View style={[{ marginLeft: 20, width: "70%", height: "100%", flexDirection: "column", flex: 1, flexWrap: 'wrap' },
             
           ]}>
-            <Text style={{fontSize: 14, color:isAnswered ? colourTextAnswered : colourText, textAlign: 'left', justifyContent: 'center', textAlignVertical: 'center', fontFamily: 'Montserrat-Regular', backgroundColor:"transparent", flex:3}}>
+            <Text style={{fontSize: 14, color:Theme.ink, textAlign: 'left', textAlignVertical: 'top', paddingTop: 15, fontFamily: 'Montserrat-Regular', backgroundColor:"transparent", flex:3}}>
             {title}
             </Text>
             <View style={{ flexDirection: "row", flexWrap: 'wrap', height: 40, alignItems:"center"}}>
@@ -272,9 +271,6 @@ function displayMarkers() {
               <SimpleLineIcons name="menu" size={20} color="#bbb" style={styles.dragHandle} />
             </View>
           )}
-          <View style={{height:"100%", justifyContent:"center"}}>
-            {question && !isEditMode && <QuestionButtonViz style={{ height: 0, flex: 2, backgroundColor: "transparent" }} questionId={question.id}></QuestionButtonViz>}
-          </View>
         </TouchableOpacity>
         </View>
         </View>
@@ -291,7 +287,7 @@ const QuestionButtonEdit = ({title}) => {
     <View style={[{marginVertical:0, height:50, flexDirection:"row"}, styles.questionsButtonsEdit, styles.alreadyAnswered]}>
       {/* <IconCommunity name="drag-vertical" size={40} color="#777" style={{width:30, height:40, position:"absolute", left:-5}}/> */}
       <TouchableOpacity style={[{height:50, marginLeft:"15%", width:"70%", flexDirection:"row"}, {alignItems: 'center', justifyContent: 'center'}]} onPress={()=>{editQuestion();}}>
-        <Text style={{fontSize: 16, color:colourTextAnswered, textAlign: 'center', justifyContent: 'center', fontFamily: 'Montserrat-SemiBold'}}>
+        <Text style={{fontSize: 16, color:Theme.ink, textAlign: 'center', justifyContent: 'center', fontFamily: 'Montserrat-SemiBold'}}>
             {title}
         </Text>
     </TouchableOpacity>
@@ -303,25 +299,34 @@ export {QuestionButtonEdit}
 
 const styles = StyleSheet.create({
   questionsButtons: {
-    marginVertical:10,
+    marginVertical:7,
     marginLeft:20,
     marginRight:10,
-    paddingHorizontal:3,
     borderWidth:0,
-    borderRadius:35,
     height:50,
     flex:1,
     borderColor:"black",
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: "#000",
+    shadowColor: Theme.mauve,
     shadowOffset: {
       width: 0,
-      height: 12,
+      height: 4,
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 0,
-    elevation:6
+    shadowOpacity: 0.16,
+    shadowRadius: 8,
+    elevation:2
+  },
+
+  mountain: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: mountainHeight,
+    borderBottomLeftRadius: 25,
+    borderBottomRightRadius: 25,
+    overflow: 'hidden',
   },
 
   container: {
@@ -357,7 +362,7 @@ const styles = StyleSheet.create({
   },
 
   circleAnswered: {
-    backgroundColor: "#afa",
+    backgroundColor: Theme.gold,
     width: 11,
     height: 11,
     borderRadius: 7
@@ -365,7 +370,7 @@ const styles = StyleSheet.create({
 
   circleNotAnswered: {
     borderWidth: 1,
-    borderColor:"#999",
+    borderColor: Theme.mauve,
     width: 11,
     height: 11,
     borderRadius: 7
@@ -402,16 +407,8 @@ const styles = StyleSheet.create({
   },
 
     notAlreadyAnswered: {
-      shadowColor: "#000",
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 1,
-      // shadowRadius: 3.84,
-  
-      elevation: 8,
-      backgroundColor: colourButtonBack,
+      backgroundColor: Theme.cardQuiet,
+      shadowOpacity: 0.07,
   },
     
   draggingContainer: {
@@ -420,7 +417,7 @@ const styles = StyleSheet.create({
   },
 
     editModeContainer: {
-      backgroundColor: '#fffbfc',
+      backgroundColor: Theme.card,
   },
 
   dragHandleContainer: {
@@ -435,9 +432,7 @@ const styles = StyleSheet.create({
   },
 
     alreadyAnswered: {
-      borderWidth:1,
-      borderColor:"#fff",
-      backgroundColor: colourButtonBackAnswered,
+      backgroundColor: Theme.card,
     }
 });
 

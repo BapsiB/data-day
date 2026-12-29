@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Text, View, TouchableOpacity, StyleSheet, Modal, Dimensions, Animated } from 'react-native';
 import SharedConstants from './sharedConstants.js';
-import Utils from './utils'
+import Theme from './theme'
 import CalendarComponent from './timeline/CalendarComponent';
 
 class HeaderDate {
@@ -92,7 +92,7 @@ class HeaderDate {
 
             return (
             <View style={{height:calendarVisible ? "100%" : 60, position: "absolute", width: "100%", zIndex: 3}}>
-                <View style={{height: 60, marginLeft: "0%", width: "100%", flexDirection: "row", marginVertical: 0, marginBottom: 0, elevation: 3, backgroundColor:Utils.increase_brightness(SharedConstants.coloursTheme.colourBrightOne, 60), zIndex: 3 }}>
+                <View style={{height: 60, marginLeft: "0%", width: "100%", flexDirection: "row", marginVertical: 0, marginBottom: 0, elevation: 0, backgroundColor:Theme.sky, borderBottomWidth: 1, borderBottomColor: Theme.horizon, zIndex: 3 }}>
                     <View style={{ flex: 1, marginLeft: 0 }}>
                         <TouchableOpacity style={{ height: 60, paddingTop: 20 }} onPress={() => { setDate(incrementDate(this.date, -1)); }}>
                             <Text style={styles.dateText}>{"<"}</Text>
@@ -136,9 +136,8 @@ class HeaderDate {
 
 const styles = StyleSheet.create({
         dateText: {
-            color: 'black',
+            color: Theme.ink,
             fontSize: 16,
-            fontWeight: '500',
             textAlignVertical:'center',
             textAlign: 'center',
             fontFamily: 'Montserrat-Regular'

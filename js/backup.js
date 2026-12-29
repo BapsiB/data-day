@@ -1,5 +1,5 @@
-import SharedConstants from './sharedConstants.js';
 import DataManager from './dataManager.tsx';
+import Theme from './theme';
 import { TextInput, Text, Pressable, Modal, View, StyleSheet, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from 'react-native-paper';
@@ -67,13 +67,13 @@ class Backup {
       this.backupView = function() {
         return (
           <SafeAreaView>
-            <View style={[styles.inputContainer, {backgroundColor:"#fff"}]}>
+            <View style={styles.inputContainer}>
                 <Text style={styles.backupScreenText}>Export backup:</Text>
-                <Button style={styles.confirmButton} icon="backup-restore" mode="contained" onPress={onShareBackup}>
+                <Button style={styles.confirmButton} icon="backup-restore" mode="contained" textColor={Theme.ink} labelStyle={styles.confirmButtonText} onPress={onShareBackup}>
                   BACKUP 
                 </Button>
                 <Text style={styles.backupScreenText}>Export for external use:</Text>
-                <Button style={styles.confirmButton} icon="share" mode="contained" onPress={onShareCSV}>
+                <Button style={styles.confirmButton} icon="share" mode="contained" textColor={Theme.ink} labelStyle={styles.confirmButtonText} onPress={onShareCSV}>
                   SAVE IN .CSV
                 </Button>
             </View>
@@ -154,20 +154,20 @@ class Backup {
           <View style={styles.centeredView}>
               <View style={styles.modalView}>
                   <Text style={[styles.modalText, {fontSize:18}]}>Are you sure you want to load this state?</Text>
-                  <Text style={[styles.modalText, {color:"red", marginBottom:20, fontSize:16,}]}>All your current data will be replaced and lost.</Text>
-                  <Text style={[styles.modalText, {color:"black", marginBottom:20}]}>The new data contains answers for <Text style={{color:"blue"}}>{questionCount}</Text> questions, during  <Text style={{color:"blue"}}>{dayCount}</Text> days.</Text>
+                  <Text style={[styles.modalText, {color:Theme.danger, marginBottom:20, fontSize:16,}]}>All your current data will be replaced and lost.</Text>
+                  <Text style={[styles.modalText, {marginBottom:20}]}>The new data contains answers for <Text style={{color:Theme.mauve}}>{questionCount}</Text> questions, during  <Text style={{color:Theme.mauve}}>{dayCount}</Text> days.</Text>
                   <View style={{flexDirection: "row"}}>
                       <Pressable
-                      style={[styles.button, styles.buttonClose, {backgroundColor:"#f99"}]}
+                      style={[styles.button, styles.buttonClose, {backgroundColor:Theme.danger, borderColor:Theme.danger}]}
                       onPress={restore}
                       >
-                      <Text style={[styles.textStyle, {color:"white"}]}>RESTORE</Text>
+                      <Text style={{color:"white", fontFamily:Theme.font}}>RESTORE</Text>
                       </Pressable>
                       <Pressable
                       style={[styles.button, styles.buttonClose]}
                       onPress={() => {setModalVisible(false);}}
                       >
-                      <Text style={styles.textStyle}>CANCEL</Text>
+                      <Text style={{color:Theme.ink, fontFamily:Theme.font}}>CANCEL</Text>
                       </Pressable>
                   </View>
               </View>
@@ -178,16 +178,17 @@ class Backup {
         return (
           <SafeAreaView>
             {getModal()}
-            <View style={[styles.inputContainer, {backgroundColor:"#fff"}]}>
+            <View style={styles.inputContainer}>
               <TextInput
                   style={[styles.input, {}]}
                   onChangeText={textChanged}
                   onEndEditing={()=>{}}
                   defaultValue={""}
                   placeholder={"Paste your backup text here."}
+                  placeholderTextColor={Theme.inkSoft}
                   multiline={true}
               />
-                <Button style={styles.confirmButton} disabled={objectToStore == null} icon="backup-restore" mode="contained" onPress={doubleCheckPopUp}>
+                <Button style={styles.confirmButton} disabled={objectToStore == null} icon="backup-restore" mode="contained" textColor={Theme.ink} labelStyle={styles.confirmButtonText} onPress={doubleCheckPopUp}>
                   Restore
                 </Button>
             </View>
@@ -210,27 +211,33 @@ const styles = StyleSheet.create({
     textAlignVertical:'top',
     borderWidth:0,
     fontSize:17,
-    color:"#000"
+    fontFamily:Theme.font,
+    color:Theme.ink
   },
 
   confirmButton: {
     margin:30,
-    color:"white",
-    backgroundColor:SharedConstants.coloursSet[6],
+    backgroundColor:Theme.mint,
+  },
+
+  confirmButtonText: {
+    fontFamily:Theme.fontBold,
   },
 
   backupScreenText: {
     marginLeft:20,
     marginTop:20,
     fontSize:18,
-    color:"grey"
+    fontFamily:Theme.font,
+    color:Theme.ink
   },
 
   inputContainer: {
       height: "80%",
       margin: 12,
       borderRadius:20,
-      shadowColor: "#000",
+      backgroundColor:Theme.card,
+      shadowColor: Theme.ink,
       shadowOffset: {
         width: 0,
         height: 2,
@@ -244,11 +251,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor:"rgba(240, 240, 240, 1)",
+    backgroundColor:Theme.mist,
   },
   modalView: {
     margin: 20,
-    backgroundColor: "white",
+    backgroundColor: Theme.card,
     borderRadius: 20,
     padding: 35,
     alignItems: "center",
@@ -269,14 +276,14 @@ const styles = StyleSheet.create({
     marginHorizontal:5,
     marginHorizontal:30,
     borderWidth:1,
-    borderColor:"#999",
-    backgroundColor:"#fff"
+    borderColor:Theme.line,
+    backgroundColor:Theme.card
   },
 
   modalText: {
-    color:"black",
+    color:Theme.ink,
     textAlign: "center",
-    fontWeight:'bold',
+    fontFamily:Theme.fontBold,
   }
 });
 

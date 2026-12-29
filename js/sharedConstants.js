@@ -1,6 +1,7 @@
 //import React from 'react';
 import { StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Theme, { questionColours } from './theme';
 
 class SharedConstants {
     constructor() {
@@ -30,9 +31,9 @@ class SharedConstants {
         }
 
         this.coloursPeachy = {
-            colourBrightOne:"#e3e0b5", //Soft Peach
-            colourBrightTwo:"#A0E0E0", // Soft Teal
-            colourDarker:"#3A2A1A", // rich brown
+            colourBrightOne:"#c9b0bd", // pale mauve
+            colourBrightTwo:Theme.mint,
+            colourDarker:Theme.ink,
         }
 
         this.coloursTheme = this.coloursPeachy;
@@ -56,17 +57,7 @@ class SharedConstants {
           return dateStr;
        }
 
-       this.coloursSet = [
-        '#89CFF0',
-        '#98FF98',
-        '#E6E6FA',
-        '#FFE5B4',
-        '#FADADD',
-        '#FFFACD',
-        '#C0EAD7',
-        '#FF7F50', 
-        '#B0E0E6',
-        '#F4C2C2'];
+       this.coloursSet = questionColours;
         
         this.apiRoot = "http://lebaptiste.com/my-data-2";
         // this.apiRoot = "http://10.0.2.2:3000";
@@ -141,11 +132,10 @@ class SharedConstants {
         this.styles = StyleSheet.create({
            BaseButtons: {
             width: 200,
-            borderRadius: 10,
-            padding: 10,
+            borderRadius: 20,
+            padding: 12,
             elevation: 0,
-            borderColor: '#999',
-            borderWidth: 1,
+            backgroundColor: Theme.card,
             flexDirection: "row",
             margin: 20,
             justifyContent: 'center',
@@ -153,7 +143,7 @@ class SharedConstants {
             },
 
             textButton: {
-                color: "#444",
+                color: Theme.ink,
                 fontFamily: 'Montserrat-Regular'
             }
        })

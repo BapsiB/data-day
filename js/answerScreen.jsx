@@ -9,6 +9,8 @@ import AnswerColour from './answerComponents/answerColour.js';
 import AnimationPlayer from './Utils/AnimationPlayer';
 import HeaderDate from './headerDate.js';
 import Utils from './utils.js';
+import Theme from './theme';
+import { skyLayout } from './Utils/skyBackground';
 import {
   createStackNavigator
 } from '@react-navigation/stack';
@@ -204,7 +206,7 @@ const AnswerScreen = (props) => {
       <View style={{ flex: 1 }}>
         {HeaderDate.getHeader()}
         <View style={{ flex: 1 }}>
-          <StackIn.Navigator initialRouteName={currentQuestion.id}>
+          <StackIn.Navigator initialRouteName={currentQuestion.id} screenLayout={skyLayout}>
             {getStackNavigator()}
           </StackIn.Navigator>
         </View>
@@ -217,9 +219,8 @@ const styles = StyleSheet.create({
   questionText: {
     marginVertical: 0,
     marginHorizontal: 20,
-    color: 'black',
+    color: Theme.ink,
     fontSize: 25,
-    fontWeight: '500',
     textAlignVertical: 'center',
     textAlign: 'center',
     fontFamily: 'Montserrat-Regular'
@@ -232,8 +233,8 @@ const styles = StyleSheet.create({
   },
   modalView: {
     margin: 20,
-    backgroundColor: "white",
-    borderRadius: 20,
+    backgroundColor: Theme.card,
+    borderRadius: 26,
     padding: 35,
     alignItems: "center",
     shadowColor: "#000",
@@ -246,12 +247,12 @@ const styles = StyleSheet.create({
     elevation: 5
   },
   button: {
-    borderRadius: 10,
+    borderRadius: 18,
     padding: 10,
     elevation: 0,
-    marginHorizontal: 35,
-    borderColor: '#000',
-    borderWidth: 1
+    marginHorizontal: 12,
+    paddingHorizontal: 18,
+    
   },
 
   successAnimation: {
@@ -260,19 +261,19 @@ const styles = StyleSheet.create({
   },
 
   buttonOpen: {
-    backgroundColor: "#fff",
+    backgroundColor: Theme.mint,
   },
   buttonClose: {
-    backgroundColor: "#fff",
+    backgroundColor: Theme.mint,
   },
   textStyle: {
-    color: "black",
+    color: Theme.ink,
     textAlign: "center"
   },
   modalText: {
     marginBottom: 15,
     textAlign: "center",
-    color: "black",
+    color: Theme.ink,
     fontSize: 25
   },
 

@@ -1,266 +1,95 @@
-import React, {useEffect, useState, useRef} from "react";
-import { View, Text, StyleSheet, Dimensions, Animated } from "react-native";
-import Utils from '../utils.js';
-import SharedConstants from '../sharedConstants.js'
-import DataManager from '../dataManager'
-import { VictoryBar, VictoryChart, VictoryAxis } from "victory-native";
-import LinearGradient from 'react-native-linear-gradient';
+import React, { useState } from 'react';
+import { G } from 'react-native-svg';
+import { mountainShades } from '../theme';
+import Landscape, { GoldDot, Label, Mountain } from './landscape/landscape';
+import { peakPoints, quantityBins } from './landscape/geometry';
+import { getAnswerLabel, getLimits, getPoints, isIntensityQuestion, isYesNoQuestion, shorten } from './landscape/questionValues';
 
-const RepartitionGraph = (props) => {
+const HEIGHT = 240;
+const HORIZON = 186;
+const TOP = 74;
 
-    const [colours, setColours] = useState(["white", "black"]);
-    const [locations, setLocations] = useState([]);
-    const [widthBars, setWidthBars] = useState([70]);
-    const [groupValues, setGroupValues] = useState(false);
-    const [firstRender, setFirstRender] = useState(true);
+// The levels used by SharedConstants.getAnswerText, each with a value which belongs to it.
+const INTENSITY_LEVELS = [{ below: 15, value: 0 }, { below: 30, value: 20 }, { below: 70, value: 50 }, { below: 85, value: 75 }, { below: Infinity, value: 100 }];
 
-    const fadeAnim = useRef(new Animated.Value(0)).current; // Initial value for opacity: 0
+/*
+* How often each answer was given: one peak per answer, as high as its share.
+*/
+const RepartitionGraph = ({ data, question, width }) => {
+  const [picked, setPicked] = useState(null);
 
-    const question = props.question;
-    const data = question.getArrayValues({normalizeValue:false, writeDateInString:false});
-
-    useEffect(() => {
-      switch(question.type) {
-        case SharedConstants.questionTypes.QUESTION_TYPE_YES_NO: {
-          processYesNo();
-          break;
-        }
-        case SharedConstants.questionTypes.QUESTION_TYPE_NUMBER: {
-          processNumber();
-          break;
-        }
-        case SharedConstants.questionTypes.QUESTION_TYPE_INTENSITY: {
-          processNumber();
-          break;
-        }
-        case SharedConstants.questionTypes.QUESTION_TYPE_COLOUR: {
-          processColour();
-          break;
-        }
-      }
-      setTimeout(() => {
-        setFirstRender(false);
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          duration: 700,
-          useNativeDriver: true,
-        }).start();
-      }, 200);
-  
-  }, [fadeAnim]);
-
-  function processNumber() {
-    if(!data.length) {
-      return;
-    }
-
-    const min = question.getMin();
-    const max = question.getMax();
-    const useAllValuesAsX = (max - min) < 20;
-    const lLocation = [];
-    // set the locations for the x axis.
-    // if there are too many X values, we organise the values in 8 level categories..
-    if(!useAllValuesAsX) {
-      for(let i = 0; i < 8; i++) {
-        let xValue = "";
-        switch(i) {
-          case 0:
-          xValue = "very low";
-          break;
-          case 2:
-          xValue = "low";
-          break;
-          case 4:
-          xValue = "medium";
-          break;
-          case 6:
-          xValue = "high";
-          break;
-          case 8:
-          xValue = "very high";
-          break;
-          default:
-            xValue = i.toString();
-        }
-        lLocation.push({y:0, x:xValue, label:"", colour:"white"});
-      }
-    }
-    else {
-      for(let i = +min; i <= +max; i++) {
-        lLocation.push({y:0, x:i.toString(), label:"", colour:"white"});
-      }
-    }
-
-    const addVal = 100 / data.length;
-    for(let i in data) {
-      const obj = data[i];
-      if(useAllValuesAsX) {
-        const index = Math.min(obj.value - min, lLocation.length - 1);
-        lLocation[index].y += addVal;
-      }
-      else {
-        let index = (obj.value - question.getMin()) / question.getMax();
-        index *= lLocation.length;
-        index = Math.floor(index);
-        index = Math.min(index, lLocation.length - 1);
-        lLocation[index].y += addVal;
-      }
-    }
-
-    let maxIndex = 0;
-    let maxValue = 0;
-    for(let j in lLocation) {
-      if(lLocation[j].y > maxValue) {
-        maxValue = lLocation[j].y;
-        maxIndex = j;
-      }
-    }
-    
-    lLocation[maxIndex].label = Math.round(lLocation[maxIndex].y).toString() + "%";
-    const questionColour = question.colour;
-    for(let k in lLocation) {
-      const lColour = Utils.increase_brightness(questionColour, 40 * (maxValue - lLocation[k].y) / maxValue);
-      lLocation[k].colour = lColour;
-    }
-    setWidthBars(Dimensions.get('window').width * 0.5 / lLocation.length);
-    setLocations(lLocation);
-    setGroupValues(!useAllValuesAsX);
+  const points = getPoints(question, data);
+  if (!points.length) {
+    return null;
   }
 
-  function processColour() {
-    if(!data.length) {
-      return;
+  const bins = getBins();
+  const highest = bins.reduce((best, b, i) => b.share > bins[best].share ? i : best, 0);
+  const selected = picked === null ? highest : picked;
+  const labelAll = bins.length <= 6;
+  const spacing = (width - 28) / bins.length;
+  const halfWidth = spacing * (labelAll ? 0.95 : 1.6);
+  const getX = (index) => 14 + spacing * (index + 0.5);
+  const getY = (share) => HORIZON - (HORIZON - TOP) * share / bins[highest].share;
+  const percent = (share) => (share > 0 && share < 0.01) ? '<1%' : Math.round(share * 100) + '%';
+  const [deep, medium, pale] = mountainShades(question.getColour());
+
+  function getBins() {
+    if (isYesNoQuestion(question)) {
+      const total = points[points.length - 1].day - points[0].day + 1;
+      const yes = points.filter((p) => p.value === 1).length;
+      const no = points.length - yes;
+      return [
+        { label: 'yes', share: yes / total },
+        { label: 'no answer', share: Math.max(0, total - points.length) / total },
+        { label: 'no', share: no / total },
+      ];
     }
-
-    const lLocation = [];
-
-    for(let i = 0; i <= 10; i++) {
-      const potentialText = 'hsl(0,0%,' + 10 * i + '%)';
-      lLocation.push({y:0, x:i.toString(), label:"", colour:potentialText});
+    if (isIntensityQuestion(question)) {
+      const levels = INTENSITY_LEVELS.map((level) => ({ label: getAnswerLabel(question, level.value), share: 0 }));
+      points.forEach((p) => {
+        levels[INTENSITY_LEVELS.findIndex((level) => p.value < level.below)].share += 1 / points.length;
+      });
+      return levels;
     }
-
-    const addVal = 100 / data.length;
-
-    for(let i in data) {
-      const hsv = Utils.hexToHSL(data[i].value);
-      const value = hsv.l / 100;
-      let index = value;
-      index *= lLocation.length;
-      index = Math.floor(index);
-      index = Math.min(index, lLocation.length - 1);
-      lLocation[index].y += addVal;
-    }
-
-    setWidthBars(Dimensions.get('window').width * 0.5 / lLocation.length);
-    setLocations(lLocation);
-    setGroupValues(true);
+    const min = +question.getMin();
+    const max = +question.getMax();
+    const limits = max > min ? { min, max } : getLimits(question, points);
+    return quantityBins(points, limits.min, limits.max);
   }
 
-  function processYesNo() {
-    if(!data.length) {
-      return;
-    }
-    let yesCount = 0;
-    let noCount = 0;
-    let nullCount = 0;
-    for(let i in data) {
-      const obj = data[i];
-      const dateStr = DataManager.getDateString(obj.date);
-      if(obj.value === 1) {
-        yesCount++;
-      }
-      else if(obj.value === 0) {
-        noCount++;
-      }
-    }
+  // the highest mountains stay behind. Neighbours get different shades.
+  const order = bins.map((_, i) => i).filter((i) => bins[i].share > 0).sort((a, b) => bins[b].share - bins[a].share);
+  const getRamp = (i) => i === highest ? deep : (i + highest) % 2 ? medium : pale;
 
-    nullCount = Math.abs(Utils.getDayDifference(data[0].date, data[data.length - 1].date) - yesCount - noCount);
+  function pick({ x }) {
+    setPicked(Math.max(0, Math.min(bins.length - 1, Math.floor((x - 14) / spacing))));
+  }
 
-    const colourGreen = "#d7fdd7";
-    const colourGrey  = "#ddd";
-    const colourRed  = "#F8a3aF";
+  const showsShare = (i) => bins[i].share > 0 && (labelAll || i === selected);
 
-    const yesRatio = yesCount / (nullCount + yesCount + noCount);
-    const noSeRatio = nullCount / (nullCount + yesCount + noCount);
-    const noRatio = noCount / (nullCount + yesCount + noCount);
-
-    function getLabel(ratio) {
-      return Math.round(ratio * 100).toString() + "%"
-    }
-
-    const lLocation = [{y:yesRatio, x:"Yes", label:getLabel(yesRatio), colour:colourGreen }, {y:noSeRatio, x:"no data", label:getLabel(noSeRatio), colour:colourGrey},  {y:noRatio, x:"No", label:getLabel(noRatio), colour:colourRed}];
-      setLocations(lLocation);
-      setWidthBars(70);
-    }
-
-    function getColour(data) {
-      return data.datum.colour;
-    }
-    
-    function getGradients() {
-    //   <LinearGradient id="colour2" >
-    //   <Stop offset="0%" stopColor={questionToCompare ? questionToCompare.getColour() : "white"}/>
-    //   <Stop offset="100%" stopColor={questionToCompare ? increase_brightness(questionToCompare.getColour(), 40) : "white"}/>
-    // </LinearGradient>
-    }
-
-    function getTickDisplay(x) {
-      if(groupValues) {
-        if(isNaN(x)) {
-          return x;
-        }
-        else {
-          return "";
-        }
-      }
-      return x;
-    }
-
-    return(
-    <View style={{marginTop:10, paddingRight:20, height:Dimensions.get('window').width * 0.9}}>
-
-      <Text style={{textAlign:"center", color:"grey"}}>REPARTITION</Text>
-      { firstRender && <Text>Loading...</Text> }
-      { !firstRender && 
-      <Animated.View // Special animatable View
-      style={{
-        opacity: fadeAnim, // Bind opacity to animated value
-      }}>
-     <VictoryChart
-        domainPadding={30}
-        style={{}}
-        width={Dimensions.get('window').width * 0.98}
-      >
-        {/* getGradients(); */}
-        <VictoryBar
-          data={locations}
-          style={{
-            data: { fill:getColour, width:widthBars, stroke: "black", strokeWidth: 2 }
-          }}
-          cornerRadius={3}
-        />
-        <VictoryAxis
-        tickFormat={x => getTickDisplay(x)}
-        />
-        <VictoryAxis style={{ 
-          axis: {stroke: "transparent"}, 
-          ticks: {stroke: "transparent"},
-          tickLabels: { fill:"transparent"} 
-      }} />
-
-      </VictoryChart>
-      </Animated.View>}
-    </View>
-    )
-}
-
-const styles = StyleSheet.create({
-  
-    valuesText: {
-      fontSize:16,
-      color:"black"
-    },
-
-});
+  return (
+    <Landscape
+      width={width} height={HEIGHT} horizon={HORIZON}
+      title="how often"
+      subtitle={bins[selected].name && `${bins[selected].name}: ${percent(bins[selected].share)}`}
+      onPick={labelAll ? undefined : pick}
+      accessibilityLabel={'how often: ' + bins.map((b) => `${b.name || b.label} ${percent(b.share)}`).join(', ')}
+      front={bins.map((b, i) => (
+        <G key={i}>
+          <Label x={getX(i)} y={HORIZON + 26} textAnchor="middle" bold={!labelAll && i === selected}>
+            {shorten(b.label, Math.max(3, Math.floor(spacing / 6.2)))}
+          </Label>
+          {showsShare(i) && <Label bold x={getX(i)} y={getY(b.share) - 12} textAnchor="middle">{percent(b.share)}</Label>}
+        </G>
+      ))}
+    >
+      {order.map((i) => (
+        <Mountain key={i} id={'peak' + i} base={HORIZON} ramp={getRamp(i)} points={peakPoints(getX(i), getY(bins[i].share), HORIZON, halfWidth)} />
+      ))}
+      {order.filter(showsShare).map((i) => <GoldDot key={i} x={getX(i)} y={getY(bins[i].share) - 5} />)}
+    </Landscape>
+  );
+};
 
 export default RepartitionGraph;

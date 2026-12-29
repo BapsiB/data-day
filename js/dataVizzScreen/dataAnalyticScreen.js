@@ -3,7 +3,7 @@ import { StyleSheet, View, Dimensions, ScrollView, Text, useWindowDimensions } f
 import { TabView, SceneMap, TabBar } from 'react-native-tab-view';
 import DataVisualisationScreen from "./dataVisualisationScreen";
 import AIAnalyticScreen from "./AIAnalytics";
-import Icon from '@react-native-vector-icons/fontawesome5';
+import Theme from '../theme';
 
 const DataVisuRoute = () => (
   <DataVisualisationScreen></DataVisualisationScreen>
@@ -18,8 +18,8 @@ const renderScene = SceneMap({
   second: AIRoute,
 });
 
-const getTabLabel = ({ route }) => (
-  <Text style={{ color:"#777", margin: 0, fontFamily:"Montserrat-Regular"}}>
+const getTabLabel = ({ route, focused }) => (
+  <Text style={{ color: Theme.ink, opacity: focused ? 1 : 0.75, fontFamily: Theme.fontBold }}>
     {route.title}
   </Text>
 );
@@ -27,15 +27,8 @@ const getTabLabel = ({ route }) => (
 const getTabBar = props => (
   <TabBar
     {...props}
-    // renderIcon={({ route, focused, color }) => (
-    //   <Icon
-    //     name={'robot'}
-    //     color={color}
-    //     size={30}
-    //   />
-    // )}
-    indicatorStyle={{ backgroundColor: '#9d9' }}
-    style={{ backgroundColor: '#f5f5f5' }}
+    indicatorStyle={{ backgroundColor: Theme.gold }}
+    style={{ backgroundColor: Theme.sky, elevation: 0, shadowOpacity: 0 }}
   />
   )
 

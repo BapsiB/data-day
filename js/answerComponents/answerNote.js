@@ -3,6 +3,7 @@ import { TextInput, Text, View, StyleSheet, TouchableOpacity } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import SharedConstants from '../sharedConstants.js';
+import Theme from '../theme';
 import DataManager from '../dataManager.tsx';
 
 /*
@@ -49,8 +50,8 @@ const AnswerNote = (props) => {
 
   return (
     <SafeAreaView>
-        <View style={[styles.inputContainer, {backgroundColor:"#fff"}]}>
-        <Text style={[styles.input,  {textDecorationLine: 'underline', color: "#ddd",}]}>{getEmptyLines()}</Text>
+        <View style={[styles.inputContainer, {backgroundColor:Theme.card}]}>
+        <Text style={[styles.input,  {textDecorationLine: 'underline', color: Theme.line,}]}>{getEmptyLines()}</Text>
         <TextInput
             style={[styles.input, {}]}
             onChangeText={onSetValue}
@@ -64,7 +65,7 @@ const AnswerNote = (props) => {
         <Text style={styles.letterCounter}>{answer.length}/{maxChar}</Text>
         <View style={{width:"100%", justifyContent: 'center', alignItems: 'center'}}>
         <TouchableOpacity style={[SharedConstants.styles.BaseButtons, {}]} onPress={onReturn}>
-              <Text style={{color:"black"}}>SAVE</Text>
+              <Text style={{color:Theme.ink}}>SAVE</Text>
           </TouchableOpacity>
           </View>
     </SafeAreaView>
@@ -81,7 +82,7 @@ const styles = StyleSheet.create({
       textAlignVertical:'top',
       borderWidth:0,
       fontSize:17,
-      color:"#000"
+      color:Theme.ink
     },
 
     inputContainer: {

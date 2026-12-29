@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View, Image, TouchableOpacity, StyleSheet } from 'react-native';
 // import Slider from '@react-native-community/slider';
+import Theme from '../theme';
 import MySlider from "./mySlider"
 import SharedConstants from '../sharedConstants.js';
 import DataManager from '../dataManager.tsx';
@@ -78,7 +79,7 @@ const AnswerSlider = (props) => {
             }}
     >
         <View style={{width:"40%", alignItems: 'center', justifyContent: 'center'}}>
-            <Text   style={{color: 'black', fontSize:50, marginTop:'0%', marginHorizontal:'-20%', textAlign: 'center'}}
+            <Text   style={{color: Theme.ink, fontSize:50, marginTop:'0%', marginHorizontal:'-20%', textAlign: 'center'}}
                     adjustsFontSizeToFit={true}
                     numberOfLines={2}
                     lineBreakMode='middle'
@@ -87,8 +88,8 @@ const AnswerSlider = (props) => {
             </Text>
         </View>
         <View style={{width:"20%", alignItems: 'center'}}>
-            <Text style={{top:0, position:"absolute", color: 'black', textAlign: 'right', fontSize:20,}}>{upLabel}</Text>
-            <Text style={{bottom:0, position:"absolute", color: 'black', textAlign: 'right', fontSize:20}}>{downLabel}</Text>
+            <Text style={{top:0, position:"absolute", color: Theme.ink, textAlign: 'right', fontSize:20,}}>{upLabel}</Text>
+            <Text style={{bottom:0, position:"absolute", color: Theme.ink, textAlign: 'right', fontSize:20}}>{downLabel}</Text>
         </View>
         <View style={{width:"20%"}}>
            <MySlider

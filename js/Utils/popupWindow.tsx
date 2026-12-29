@@ -1,4 +1,5 @@
 
+import Theme from '../theme';
 import { Text, Pressable, Modal, View, StyleSheet } from 'react-native';
 
 type callbackType = () => void;
@@ -27,11 +28,11 @@ const PopupWindow = (props:PopupWindowProps) => {
       <View style={styles.centeredView}>
           <View style={styles.modalView}>
               <Text style={[styles.modalText, {fontSize:18}]}>{props.textLayer1}</Text>
-              <Text style={[styles.modalText, {color:"red", marginBottom:20, fontSize:16,}]}>{props.textLayer2}</Text>
-              <Text style={[styles.modalText, {color:"black", marginBottom:20}]}>{props.textLayer3}</Text>
+              <Text style={[styles.modalText, {color:Theme.danger, marginBottom:20, fontSize:16,}]}>{props.textLayer2}</Text>
+              <Text style={[styles.modalText, {color:Theme.ink, marginBottom:20}]}>{props.textLayer3}</Text>
               <View style={{flexDirection: "row"}}>
                   <Pressable
-                  style={[styles.button, styles.buttonClose, {backgroundColor:"#f99"}]}
+                  style={[styles.button, styles.buttonClose, {backgroundColor:Theme.danger}]}
                   onPress={props.callbackAnswer1}
                   >
                   <Text style={[styles.textStyle, {color:"white"}]}>{props.answer1}</Text>
@@ -54,11 +55,11 @@ const styles = StyleSheet.create({
       flex: 1,
       justifyContent: "center",
       alignItems: "center",
-      backgroundColor:"rgba(240, 240, 240, 1)",
+      backgroundColor:Theme.sky,
     },
     modalView: {
       margin: 20,
-      backgroundColor: "white",
+      backgroundColor: Theme.card,
       borderRadius: 20,
       padding: 35,
       alignItems: "center",
@@ -77,13 +78,11 @@ const styles = StyleSheet.create({
       padding: 10,
       elevation: 2,
       marginHorizontal:30,
-      borderWidth:1,
-      borderColor:"#999",
-      backgroundColor:"#fff"
+      backgroundColor:Theme.mint
     },
   
     modalText: {
-      color:"black",
+      color:Theme.ink,
       textAlign: "center",
       fontWeight:'bold',
     }

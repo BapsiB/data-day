@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Text, Image, TextInput, StyleSheet, View, TouchableOpacity, Dimensions } from 'react-native';
 import SharedConstants from '../sharedConstants.js';
 import DataManager from '../dataManager.tsx';
+import Theme from '../theme';
 import QuestionType from './questionEditorType';
 import QuestionOptions from './questionEditorOptions';
 import QuestionColour from './questionEditorColour';
@@ -36,7 +37,7 @@ const QuestionEditor = (props) => {
   }
 
 function getRandomColour() {
-  const index = Math.round(Math.random() * SharedConstants.coloursSet.length);
+  const index = Math.floor(Math.random() * SharedConstants.coloursSet.length);
   return SharedConstants.coloursSet[index]
 }
 
@@ -111,7 +112,7 @@ const lDisableAddButton = questionText.length == 0;
               onChangeText={onChangeQuestionText}
               value={questionText}
               placeholder={getQuestionExample(questionType)}
-              placeholderTextColor='#888'
+              placeholderTextColor={Theme.mauve}
             />
         </View>
         <View style={{flex: 3}}>
@@ -122,16 +123,16 @@ const lDisableAddButton = questionText.length == 0;
       </View>
         <View style={{height:50, bottom:10, alignItems: 'center', flexDirection:'row'}}>
           <View width="50%" style={{alignItems: 'center'}}>
-          {fromQuestion && <TouchableOpacity disabled={lDisableAddButton} key="delete" style={[styles.addButtonStyle, { backgroundColor: "red"}]} onPress={onPressDelete}>
+          {fromQuestion && <TouchableOpacity disabled={lDisableAddButton} key="delete" style={[styles.addButtonStyle, { backgroundColor: Theme.danger}]} onPress={onPressDelete}>
             <Text style={{ color: "white" }}>DELETE</Text>
           </TouchableOpacity>}
-          {!fromQuestion && <TouchableOpacity style={[styles.addButtonStyle, { backgroundColor: "white" }]} onPress={onPressReturn}>
-            <Text style={{ color: "black" }}>BACK</Text>
+          {!fromQuestion && <TouchableOpacity style={[styles.addButtonStyle, { backgroundColor: Theme.card }]} onPress={onPressReturn}>
+            <Text style={{ color: Theme.ink }}>BACK</Text>
           </TouchableOpacity>}
         </View>
         <View width="50%" style={{alignItems: 'center'}}>
         <TouchableOpacity disabled={lDisableAddButton} style={[styles.addButtonStyle, {opacity: lDisableAddButton ? 0.3 : 1}]} onPress={()=>{onPressAddQuestion();}}>
-            <Text style={{color:"black"}}>{fromQuestion ? "UPDATE" : "ADD"}</Text>
+            <Text style={{color:Theme.ink}}>{fromQuestion ? "UPDATE" : "ADD"}</Text>
         </TouchableOpacity>
         </View>
        </View>
@@ -180,8 +181,9 @@ const styles = StyleSheet.create({
     borderTopColor: "transparent",
     borderLeftColor: "transparent",
     borderRightColor: "transparent",
+    borderBottomColor: Theme.mauve,
     fontSize: 20,
-    color: 'black',
+    color: Theme.ink,
     },
 
     minMaxInput: {
@@ -196,11 +198,10 @@ const styles = StyleSheet.create({
     addButtonStyle: {
         height:50,
         width:130,
-        color:"black",
+        color:Theme.ink,
         alignItems: 'center',
-        backgroundColor:"white",
-        borderWidth:1,
-        borderRadius:10,
+        backgroundColor:Theme.card,
+        borderRadius:20,
         textAlignVertical:'center',
         textAlign:'center',
         justifyContent: 'center',
@@ -208,7 +209,7 @@ const styles = StyleSheet.create({
     },
 
     textTopMinMax: {
-        color: 'black',
+        color: Theme.ink,
         fontWeight:'normal',
         fontSize:20,
         textAlignVertical:'center',

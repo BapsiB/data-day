@@ -1,6 +1,7 @@
 import React, {  } from 'react';
 import { Text, Image, View, TouchableOpacity, StyleSheet } from 'react-native';
 import SharedConstants from '../sharedConstants.js';
+import Theme from '../theme';
 
 const QuestionType = ({questionTypeId, onChange, enabled}) => {
 
@@ -83,7 +84,7 @@ textTop: {
   fontSize:30,
   textAlignVertical:'center',
   textAlign:'center',
-  color: 'black',
+  color: Theme.ink,
 },
 
 textSub: {
@@ -92,7 +93,7 @@ textSub: {
   height:30,
   textAlignVertical:'center',
   textAlign:'center',
-  color: 'black',
+  color: Theme.ink,
 },
 })
 

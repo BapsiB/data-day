@@ -4,6 +4,7 @@ import HeaderDate from './headerDate.js';
 import Utils from './utils.js'
 import MeasuresScreen from './questionsScreens/measuresScreen.js'
 import NotesScreen from './questionsScreens/notesScreen.js'
+import { skyLayout } from './Utils/skyBackground';
 import { Image, TouchableOpacity, TouchableHighlight, StyleSheet, Animated, View } from 'react-native';
 import {
   createStackNavigator
@@ -94,7 +95,7 @@ const QuestionsListView = ({ navigation }) => {
             {HeaderDate.getHeader()}
             <UpdateManager/>
             <View style={{height:0}}></View>
-              <StackIn.Navigator screenOptions={Utils.horizontalScreenAnimation} >
+              <StackIn.Navigator screenOptions={Utils.horizontalScreenAnimation} screenLayout={skyLayout}>
                 <StackIn.Screen
                   name="Measures"
                   component={MeasuresScreen}

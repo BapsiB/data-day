@@ -8,6 +8,7 @@ import QuestionType from './questionEditor/questionEditorType';
 import QuestionOptions from './questionEditor/questionEditorOptions';
 import QuestionColour from './questionEditor/questionEditorColour';
 import DataManager from './dataManager';
+import Theme from './theme';
 
 const Intro = (props) => {
     const currentIntroIndex = 1;
@@ -22,7 +23,7 @@ const Intro = (props) => {
     const [colour, onSetColour] = React.useState(getRandomColour());
 
     function getRandomColour() {
-        const index = Math.round(Math.random() * SharedConstants.coloursSet.length);
+        const index = Math.floor(Math.random() * SharedConstants.coloursSet.length);
         return SharedConstants.coloursSet[index]
       }
 
@@ -195,7 +196,7 @@ const Intro = (props) => {
                 )
             case 7:
                 return(
-                    <View style={{width:"90%", height:250, marginHorizontal:"5%", top:250, backgroundColor:SharedConstants.coloursSet[6], borderRadius:10}}>
+                    <View style={{width:"90%", height:250, marginHorizontal:"5%", top:250, backgroundColor:Theme.mint, borderRadius:10}}>
                     <Text style={[styles.styleBottom, {color:"white", marginTop:20, fontSize:20}]}>your questions will be displayed in this screen.</Text>
                     <Text style={[styles.styleBottom, {color:"white", marginTop:20, fontSize:20}]}>press the <View style={styles.buttonQuestion}><Text style={{width:"100%", textAlign: 'center', justifyContent: 'center', fontWeight:"bold", color:"#999"}}>?</Text></View> button to edit the answer of the day.</Text>
                     <Text style={[styles.styleBottom, {color:"white", marginTop:20, fontSize:20}]}>please let me know if some things are not clear 🙏</Text>
@@ -320,7 +321,7 @@ const styles = StyleSheet.create({
         width:200,
         height:40,
         color:"white",
-        backgroundColor:SharedConstants.coloursSet[6],
+        backgroundColor:Theme.mint,
         position:"absolute"
       },
 

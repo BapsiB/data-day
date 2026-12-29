@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { CalendarList, DateData } from 'react-native-calendars';
 import DataManager from '../dataManager';
+import Theme from '../theme';
 
 interface CalendarComponentProps {
     headerDate: {
@@ -38,14 +39,14 @@ const CalendarComponent: React.FC<CalendarComponentProps> = ({ headerDate }) => 
         const marked: MarkedDates = {};
         Object.entries(filledDates).forEach(([date, filled]) => {
             if (filled) {
-                marked[date] = { marked: true, dotColor: 'green' };
+                marked[date] = { marked: true, dotColor: Theme.gold };
             }
         });
         if (selectedDate) {
             marked[selectedDate] = {
                 ...marked[selectedDate],
                 selected: true,
-                selectedColor: "#bee"
+                selectedColor: Theme.mint
             };
         }
         return marked;
@@ -71,11 +72,18 @@ const CalendarComponent: React.FC<CalendarComponentProps> = ({ headerDate }) => 
     }, [headerDate]);
 
     const calendarTheme = useMemo(() => ({
-        todayTextColor: 'red',
-        selectedDayBackgroundColor: '#b00',
-        selectedDayTextColor: 'black',
-        dotColor: 'blue',
-        selectedDotColor: 'blue',
+        calendarBackground: Theme.mist,
+        textDayFontFamily: Theme.font,
+        textMonthFontFamily: Theme.fontBold,
+        textDayHeaderFontFamily: Theme.font,
+        monthTextColor: Theme.ink,
+        dayTextColor: Theme.ink,
+        textSectionTitleColor: Theme.mauve,
+        todayTextColor: '#c4513a',
+        selectedDayBackgroundColor: Theme.mint,
+        selectedDayTextColor: Theme.ink,
+        dotColor: Theme.gold,
+        selectedDotColor: Theme.gold,
     }), []);
 
     return (
@@ -102,7 +110,7 @@ const CalendarComponent: React.FC<CalendarComponentProps> = ({ headerDate }) => 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: Theme.mist,
     },
 });
 

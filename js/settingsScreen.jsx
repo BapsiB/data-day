@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View, StyleSheet, TouchableOpacity, Image, Modal, Pressable } from 'react-native';
 import Icon from '@react-native-vector-icons/fontawesome5';
+import Theme from './theme';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const SettingsScreen = (props) => {
@@ -15,23 +16,23 @@ const SettingsScreen = (props) => {
       alignItems: 'center',
     }}>
       <TouchableOpacity onPress={() => { navigate("Account") }} style={styles.button}>
-        <MaterialIcons color={"#555"} size={20} name={'account-circle'} style={styles.icon} />
+        <MaterialIcons color={Theme.mauve} size={20} name={'account-circle'} style={styles.icon} />
         <Text style={styles.text}>Account</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={() => { navigate("Backup") }} style={styles.button}>
-        <MaterialIcons color={"#555"} size={20} name={'notifications'} style={styles.icon} />
+        <MaterialIcons color={Theme.mauve} size={20} name={'notifications'} style={styles.icon} />
         <Text style={styles.text}>Notifications</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={() => { navigate("Backup") }} style={styles.button}>
-        <MaterialIcons color={"#555"} size={20} name={'backup'} style={styles.icon} />
+        <MaterialIcons color={Theme.mauve} size={20} name={'backup'} style={styles.icon} />
         <Text style={styles.text}>Backup</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={() => { navigate("Restore") }} style={styles.button}>
-        <MaterialIcons color={"#555"} size={20} name={'settings-backup-restore'} style={styles.icon} />
+        <MaterialIcons color={Theme.mauve} size={20} name={'settings-backup-restore'} style={styles.icon} />
         <Text style={styles.text}>Restore</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={() => { navigate("Debug") }} style={styles.button}>
-        <MaterialIcons color={"#555"} size={20} name={'bug-report'} style={styles.icon} />
+        <MaterialIcons color={Theme.mauve} size={20} name={'bug-report'} style={styles.icon} />
         <Text style={styles.text}>Debug</Text>
       </TouchableOpacity>
     </View >
@@ -53,21 +54,20 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    width: 200,
-    borderRadius: 10,
-    padding: 10,
+    width: 230,
+    borderRadius: 22,
+    padding: 13,
+    backgroundColor: Theme.card,
     elevation: 0,
     marginHorizontal: 35,
-    borderColor: '#999',
-    borderWidth: 1,
     flexDirection: "row",
-    margin: 20,
+    margin: 12,
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   text: {
-    color: "#444",
+    color: Theme.ink,
     fontFamily: 'Montserrat-Regular'
   }
 

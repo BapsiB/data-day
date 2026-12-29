@@ -7,8 +7,7 @@ import HeaderDate from '../headerDate.js';
 import QuestionButton from '../questionButton';
 import SimpleLineIcons from '@react-native-vector-icons/simple-line-icons';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import LinearGradient from 'react-native-linear-gradient';
-import Utils from '../utils'
+import Theme from '../theme'
 
 const MeasuresScreen = ({ navigation, date }) => {
   const [isEditMode, setIsEditMode] = useState(false);
@@ -91,14 +90,14 @@ const MeasuresScreen = ({ navigation, date }) => {
       <View style={{ height: 65, marginTop: 20 }} />
       <View style={{ flexDirection: "row", justifyContent: 'center', alignItems: 'center', marginBottom: 15 }}>
         <TouchableOpacity onPress={replyAllQuestions} style={{ flexDirection: "row", alignItems: 'center', marginRight: 20 }}>
-          {!allQuestionsAnswered && !isEditMode && <SimpleLineIcons name="loop" size={20} color={"#555"} />}
-          <Text style={{ fontSize: 16, color: "#000", marginLeft: 5, fontFamily: 'Montserrat-Regular' }}>
+          {!allQuestionsAnswered && !isEditMode && <SimpleLineIcons name="loop" size={20} color={Theme.mauve} />}
+          <Text style={{ fontSize: 16, color: Theme.ink, marginLeft: 5, fontFamily: 'Montserrat-Regular' }}>
             {(!allQuestionsAnswered  && !isEditMode) ? "answer all" : ""}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={toggleEditMode} style={{ flexDirection: "row", alignItems: 'center' }}>
-          <SimpleLineIcons name={isEditMode ? "check" : "pencil"} size={20} color={"#555"} />
-          <Text style={{ fontSize: 16, color: "#000", marginLeft: 5, fontFamily: 'Montserrat-Regular' }}>
+          <SimpleLineIcons name={isEditMode ? "check" : "pencil"} size={20} color={Theme.mauve} />
+          <Text style={{ fontSize: 16, color: Theme.ink, marginLeft: 5, fontFamily: 'Montserrat-Regular' }}>
             {isEditMode ? "Done" : "Edit"}
           </Text>
         </TouchableOpacity>
@@ -117,7 +116,7 @@ const MeasuresScreen = ({ navigation, date }) => {
         >
           <Text style={styles.noteText}>{note.text + ":"}</Text>
           <View style={styles.noteContent}>
-            <SimpleLineIcons color={"#555"} size={15} name="pencil" style={styles.notePencil} />
+            <SimpleLineIcons color={Theme.mauve} size={15} name="pencil" style={styles.notePencil} />
             <Text style={styles.noteAnswer} numberOfLines={3}>{getAnswerNote(note.id)}</Text>
           </View>
         </TouchableOpacity>
@@ -142,13 +141,6 @@ const MeasuresScreen = ({ navigation, date }) => {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={[Utils.increase_brightness(SharedConstants.coloursTheme.colourBrightOne, 50), Utils.increase_brightness(SharedConstants.coloursTheme.colourBrightOne, 30)]}
-        start={{x: 0, y: 0}}
-        end={{x: 1, y: 1}}
-        style={styles.backgroundGradient}
-      />
-      <View style={styles.headerBackground} />
       {isEditMode ? (
         <DraggableFlatList
           data={arrayQuestions}
@@ -181,26 +173,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  backgroundGradient: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-  },
-  headerBackground: {
-    position: "absolute",
-    elevation: 2,
-    zIndex: 2,
-    width: "100%",
-    height: 60,
-    backgroundColor: "white"
-  },
   listContentContainer: {
     flexGrow: 1,
   },
   textEmpty: {
-    color: '#333',
+    color: Theme.ink,
     textAlign: 'center',
     marginHorizontal: 3,
     fontSize: 16,
@@ -211,15 +188,14 @@ const styles = StyleSheet.create({
   },
   noteText: {
     fontFamily: 'Montserrat-Regular',
-    color: "#555",
+    color: Theme.ink,
   },
   noteContent: {
     flexDirection: "row",
     marginTop: 20,
     padding: 20,
-    backgroundColor: "#fafafa",
-    elevation: 2,
-    borderRadius: 5,
+    backgroundColor: Theme.card,
+    borderRadius: 20,
   },
   notePencil: {
     marginLeft: -15,
@@ -231,7 +207,7 @@ const styles = StyleSheet.create({
   },
   noteAnswer: {
     width: "90%",
-    color: "#aaa",
+    color: Theme.inkSoft,
     textDecorationLine: 'underline',
   },
   addButtonContainer: {
@@ -244,16 +220,12 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    elevation: 2,
-    shadowColor: "#aaa",
-    backgroundColor: "white",
+    backgroundColor: Theme.card,
     justifyContent: 'center',
   },
   addButtonText: {
     width: 50,
-    color: "#555",
+    color: Theme.mauve,
     textAlign: 'center',
     fontSize: 30,
     fontFamily: 'Montserrat-Thin',

@@ -23,6 +23,8 @@
 			"type": "node-terminal",
 			"request": "launch",
 			"cwd": "${workspaceFolder}",
+			// CocoaPods needs a UTF-8 terminal.
+			"env": { "LANG": "en_US.UTF-8" },
 			"command": "npx react-native run-ios --mode Debug"
 		},
 		{
@@ -30,6 +32,8 @@
 			"type": "node-terminal",
 			"request": "launch",
 			"cwd": "${workspaceFolder}",
+			// CocoaPods needs a UTF-8 terminal.
+			"env": { "LANG": "en_US.UTF-8" },
 			"command": "npx react-native run-ios --mode Release --no-packager"
 		}
 	]

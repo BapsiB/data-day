@@ -1,6 +1,7 @@
 import React, {useRef, useEffect} from "react";
 import { StyleSheet, View, Text, TextInput, TouchableOpacity, Alert, ScrollView, ActivityIndicator } from "react-native";
 import SharedConstants from '../sharedConstants.js';
+import Theme from '../theme';
 import axios from 'axios';
 import DataManager from '../dataManager.tsx';
 import { jsonToCSV } from 'react-native-csv'
@@ -97,7 +98,7 @@ eventSource.addEventListener('message', (event) => {
 
 return (
     <View style={styles.mainContainer}>
-      <Text style={{ fontFamily: "Montserrat-Regular", marginBottom: 10, color: "#444" }}>
+      <Text style={{ fontFamily: "Montserrat-Regular", marginBottom: 10, color: Theme.ink }}>
         Ask a question about your data to ChatGPT:
       </Text>
       <TextInput
@@ -107,10 +108,10 @@ return (
         maxLength={200}
       />
       <TouchableOpacity style={styles.buttonSend} onPress={askChatGpt}>
-        <Text style={{ color: "black" }}>Send</Text>
+        <Text style={{ color: Theme.ink }}>Send</Text>
       </TouchableOpacity>
       {isLoading ? (
-          <ActivityIndicator size="large" color="#0000ff" />
+          <ActivityIndicator size="large" color={Theme.mauve} />
       ) : (
         <ScrollView>
           <Text>
@@ -136,25 +137,25 @@ const styles = StyleSheet.create({
       borderWidth:0,
       fontSize:17,
       color: "#333",
-      backgroundColor: "white",
+      backgroundColor: Theme.card,
+      borderRadius: 20,
     fontFamily: "Montserrat-Regular",
 
   },
   
   mainContainer: {
+    flex: 1,
+    backgroundColor: Theme.mist,
     padding: 20,
     fontFamily: "Montserrat-Regular",
-    justifyContent: 'center',
     alignItems: 'center',
   },
 
   buttonSend: {
     width: 100,
-    borderRadius: 10,
-    padding: 10,
-    elevation: 0,
-    borderColor: '#999',
-    borderWidth: 1,
+    borderRadius: 20,
+    padding: 12,
+    backgroundColor: Theme.mint,
     // flexDirection: "row",
     margin: 20,
     justifyContent: 'center',

@@ -1,5 +1,6 @@
 //import React from 'react';
 import SharedConstants from './sharedConstants.js';
+import { modernColour } from './theme';
 
 class Question {
     constructor(data, dataManager) {
@@ -17,7 +18,7 @@ class Question {
         else {
             data.colour = SharedConstants.coloursSet[0];
         }
-        this.colour = data.colour;
+        this.colour = modernColour(data.colour);
         // unique id of the question.
         this.id = data.id;
 

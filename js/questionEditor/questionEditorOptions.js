@@ -1,6 +1,7 @@
 import React, {  } from 'react';
 import { Text, View, StyleSheet, TextInput } from 'react-native';
 import SharedConstants from '../sharedConstants.js';
+import Theme from '../theme';
 
 const QuestionOptions = ({questionTypeId, onChange, initOptions}) => {
 
@@ -94,7 +95,7 @@ const QuestionOptions = ({questionTypeId, onChange, initOptions}) => {
 const styles = StyleSheet.create({
 
 textTopMinMax: {
-  color: 'black',
+  color: Theme.ink,
   fontWeight:'normal',
   fontSize:20,
   textAlignVertical:'center',
@@ -121,7 +122,7 @@ input: {
   borderLeftColor: "transparent",
   borderRightColor: "transparent",
   fontSize: 20,
-  color: 'black',
+  color: Theme.ink,
   },
 
 })

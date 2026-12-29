@@ -12,7 +12,9 @@ import QuestionsListView from './js/questionsListView.js'
 
 import Utils from './js/utils.js'
 import DataManager from './js/dataManager'
-import { NavigationContainer } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import Theme from './js/theme';
+import { skyLayout } from './js/Utils/skyBackground';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { navigationRef } from './js/Utils/NavigationService';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -29,9 +31,15 @@ const AnalyseStack = createNativeStackNavigator();
 const SettingsStack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
+const navigationTheme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: Theme.sky, card: Theme.sky, text: Theme.ink, border: Theme.line, primary: Theme.mauve },
+};
+const headerOptions = { headerShown: true, headerShadowVisible: false, headerTitleStyle: { fontFamily: Theme.fontBold } };
+
 function JournalStackScreen() {
   return (
-    <JournalStack.Navigator initialRouteName="Home">
+    <JournalStack.Navigator initialRouteName="Home" screenLayout={skyLayout}>
       <JournalStack.Screen
           name="Home"
           component={MainView}
@@ -58,12 +66,12 @@ function ManageStackScreen() {
 
 function SettingsStackScreen() {
     return (
-      <SettingsStack.Navigator initialRouteName="Settings">
-        <SettingsStack.Screen name="Account" component={Account} options={{ headerShown:true }}/>
-      <SettingsStack.Screen name="Settings" component={SettingsScreen} options={{ headerShown:true }}/>
-      <SettingsStack.Screen name="Restore" component={Backup.restoreView} options={{ headerShown:true }}/>
-      <SettingsStack.Screen name="Backup" component={Backup.backupView} options={{ headerShown:true }}/>
-      <SettingsStack.Screen name="Debug" component={DebugScreen} options={{ headerShown: true }} />
+      <SettingsStack.Navigator initialRouteName="Settings" screenLayout={skyLayout}>
+        <SettingsStack.Screen name="Account" component={Account} options={headerOptions}/>
+      <SettingsStack.Screen name="Settings" component={SettingsScreen} options={headerOptions}/>
+      <SettingsStack.Screen name="Restore" component={Backup.restoreView} options={headerOptions}/>
+      <SettingsStack.Screen name="Backup" component={Backup.backupView} options={headerOptions}/>
+      <SettingsStack.Screen name="Debug" component={DebugScreen} options={headerOptions} />
     </SettingsStack.Navigator>
   )
 }
@@ -90,7 +98,8 @@ const MyStack = () => {
     DataManager.addQuestionsListener("MyStack", updateQuestions);
   }, []);
 
-  const colourFocused = "#ccc";
+  const colourFocused = Theme.ink;
+  const colourIdle = "#9a8f9c";
 
   return (
     <SafeAreaProvider>
@@ -99,8 +108,8 @@ const MyStack = () => {
     {!questionLoaded && <Image style={{resizeMode: 'cover', width:"100%", height:"100%"}} source={require("./resources/splash.jpg")}></Image>}
     {questionLoaded &&
     <SafeContent>
-    <NavigationContainer ref={navigationRef}>
-          <Tab.Navigator screenOptions={{ headerShown: false }} initialRouteName="Journal">
+    <NavigationContainer ref={navigationRef} theme={navigationTheme}>
+          <Tab.Navigator screenOptions={{ headerShown: false, tabBarStyle: styles.tabBar }} initialRouteName="Journal">
             <Tab.Screen
               name="Analyse"
               component={AnalyseStackScreen}
@@ -108,7 +117,7 @@ const MyStack = () => {
                 tabBarIcon: ({ focused, color, size }) => (
                   <Image
                     source={focused ? require('./resources/analyticsFocused.png') : require('./resources/analytics.png')}
-                    style={{ width: size * 1.3, height: size * 1.3, elevation:focused ? 1 : 0, tintColor: focused ? colourFocused : "#9aa"}}
+                    style={{ width: size * 1.3, height: size * 1.3, elevation:focused ? 1 : 0, tintColor: focused ? colourFocused : colourIdle}}
                   />
                 ),
                 tabBarLabel: () => null,
@@ -123,7 +132,7 @@ const MyStack = () => {
                   <Image
 
                     source={focused ? require('./resources/notesbuttonFocused.png') : require('./resources/notesbutton.png')}
-                    style={{ width: size * 1.3, height: size * 1.3, elevation:focused ? 1 : 0, tintColor: focused ? colourFocused : "#9aa"}}
+                    style={{ width: size * 1.3, height: size * 1.3, elevation:focused ? 1 : 0, tintColor: focused ? colourFocused : colourIdle}}
                   />
                 ),
                 tabBarLabel: () => null,
@@ -134,7 +143,7 @@ const MyStack = () => {
                 tabBarIcon: ({ focused, color, size }) => (
                   <Image
                     source={focused ? require('./resources/editQuestionsFocused.png') : require('./resources/editQuestions.png')}
-                    style={{ width: size * 1.3, height: size * 1.3, elevation:focused ? 1 : 0, tintColor:focused ? colourFocused : "#9aa"}}
+                    style={{ width: size * 1.3, height: size * 1.3, elevation:focused ? 1 : 0, tintColor:focused ? colourFocused : colourIdle}}
                   />
                  ),
                  tabBarLabel: () => null,
@@ -144,7 +153,7 @@ const MyStack = () => {
                 tabBarIcon: ({ focused, color, size }) => (
                   <Image
                     source={focused ? require('./resources/settingsFocused.png') : require('./resources/settings.png')}
-                    style={{ width: size * 1.3, height: size * 1.3, elevation:focused ? 1 : 0, tintColor:focused ? colourFocused : "#9aa"}}
+                    style={{ width: size * 1.3, height: size * 1.3, elevation:focused ? 1 : 0, tintColor:focused ? colourFocused : colourIdle}}
                   />
                  ),
                  tabBarLabel: () => null,
@@ -170,7 +179,7 @@ const SafeContent = ({ children }) => {
   const insets = useSafeAreaInsets();
   const innerInsets = React.useMemo(() => ({ ...insets, top: 0 }), [insets]);
   return (
-    <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: "white" }}>
+    <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: Theme.sky }}>
       <SafeAreaInsetsContext.Provider value={innerInsets}>
         {children}
       </SafeAreaInsetsContext.Provider>
@@ -194,6 +203,12 @@ const MainView = ({ navigation }) => {
 }
 
 const styles = StyleSheet.create({
+  tabBar: {
+    backgroundColor: Theme.bar,
+    borderTopWidth: 0,
+    elevation: 0,
+  },
+
   button_footer: {
     backgroundColor: "transparent",
 //      bottom: 0 ,

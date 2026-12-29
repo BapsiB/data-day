@@ -1,193 +1,54 @@
-import React, {useEffect, useState, useRef} from "react";
-import { View, Text, StyleSheet, Dimensions, Animated } from "react-native";
+import React from 'react';
+import { View } from 'react-native';
 import Utils from '../utils.js';
-import SharedConstants from '../sharedConstants.js'
-import DataManager from '../dataManager'
-import { VictoryBar, VictoryArea, VictoryChart, VictoryAxis } from "victory-native";
-import {Defs, LinearGradient, Stop} from "react-native-svg";
+import Landscape, { Label, Mountain } from './landscape/landscape';
+
+const HEIGHT = 200;
+const HORIZON = 150;
+const TOP = 58;
+const BINS = 12;
 
 /*
-* repartition graph applied to colours.
+* How often each kind of colour was given: by shade, and by hue. The mountains wear the colours they stand for.
 */
-const RepartitionGraphColours = (props) => {
-
-    const [colours, setColours] = useState(["white", "black"]);
-    const [locations, setLocations] = useState([]);
-    const [locationsHUE, setLocationsHUE] = useState([]);
-    const [widthBars, setWidthBars] = useState([70]);
-    const [firstRender, setFirstRender] = useState(true);
-
-    const fadeAnim = useRef(new Animated.Value(0)).current; // Initial value for opacity: 0
-
-    const question = props.question;
-    const data = question.getArrayValues({normalizeValue:false, writeDateInString:false});
-
-    useEffect(() => {
-
-      processColour();
-
-      setTimeout(() => {
-        setFirstRender(false);
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          duration: 700,
-          useNativeDriver: true,
-        }).start();
-      }, 200);
-  
-  }, [fadeAnim]);
-
-
-
-  function processColour() {
-    if(!data.length) {
-      return;
-    }
-
-    const lLocation = [];
-    const lLocationHUE = [];
-
-    for(let i = 0; i < 12; i++) {
-      const potentialText = 'hsl(0,0%,' + 10 * i + '%)';
-      lLocation.push({y:0, x:i, label:"", colour:potentialText});
-      lLocationHUE.push({y:0, x:i, label:""});
-    }
-
-    const addVal = 100 / data.length;
-
-    for(let i in data) {
-      const hsv = Utils.hexToHSL(data[i].value);
-      const value = hsv.l / 100;
-      const valueH = hsv.h / 360;
-      let index = value;
-      let indexH = valueH;
-      index *= lLocation.length;
-      indexH  *= lLocationHUE.length;
-      index = Math.floor(index);
-      indexH  = Math.floor(indexH);
-      index = Math.min(index, lLocation.length - 1);
-      indexH = Math.min(indexH, lLocationHUE.length - 1);
-      lLocation[index].y += addVal;
-      lLocationHUE[indexH].y += addVal;
-    }
-
-    setWidthBars(Dimensions.get('window').width * 0.5 / lLocation.length);
-    lLocation.push({y:lLocation[lLocation.length - 1].y, x:lLocation.length})
-    lLocation.push({y:lLocation[0].y, x:-1})
-    setLocations(lLocation);
-    setLocationsHUE(lLocationHUE);
+const RepartitionGraphColours = ({ data, width }) => {
+  const colours = data.map((d) => Utils.hexToHSL(d.value)).filter((c) => Number.isFinite(c.h) && Number.isFinite(c.l));
+  if (!colours.length) {
+    return null;
   }
 
-    function getColour(data) {
-      return data.datum.colour;
-    }
-    
-    function gradientHUE() {
-      const lStops = [];
-      for(let i = 0; i < 20; i++) {
-        const hueAngle = i * 18;
-        const offset = (i * 5) + "%";
-        lStops.push(<Stop offset={offset} stopColor={"hsl(" + hueAngle + ",100%,75%)"} id={i}/>)
-      }
-      return lStops;
-    }
+  const getX = (index) => width * (index + 0.5) / BINS;
 
-    function getTickDisplay(x) {
+  function getRidge(ratios) {
+    const shares = new Array(BINS).fill(0);
+    ratios.forEach((r) => { shares[Math.max(0, Math.min(BINS - 1, Math.floor(r * BINS)))] += 1; });
+    const highest = Math.max(...shares);
+    const points = shares.map((s, i) => [getX(i), HORIZON - (HORIZON - TOP) * s / highest]);
+    return [[0, HORIZON], ...points, [width, HORIZON]];
+  }
 
-        if(isNaN(x)) {
-          return x;
-        }
-        else {
-          return "";
-        }
-    }
+  const shadeStops = [{ offset: 0, colour: '#3c3a44' }, { offset: 0.5, colour: '#a39ca6' }, { offset: 1, colour: '#fdf8f6' }];
+  const hueStops = Array.from({ length: 19 }, (_, i) => ({ offset: i / 18, colour: `hsl(${i * 20}, 62%, 74%)` }));
 
-    return(
-    <View style={{marginTop:10, paddingRight:20, height:Dimensions.get('window').width * 1}}>
+  const getLabels = (names) => names.map(([ratio, name]) => (
+    <Label key={name} x={ratio * width} y={HORIZON + 26} textAnchor="middle">{name}</Label>
+  ));
 
-      <Text style={{textAlign:"center", color:"grey"}}>REPARTITION</Text>
-      { firstRender && <Text>Loading...</Text> }
-      { !firstRender && 
-      <Animated.View // Special animatable View
-      style={{
-        opacity: fadeAnim, // Bind opacity to animated value
-      }}>
-    <View style={{height:200}}>
-     <VictoryChart
-        domainPadding={{y:[0, 10]}}
-        style={{height:200}}
-        width={Dimensions.get('window').width * 0.98}
-        height={Dimensions.get('window').width * 0.5}
-      >
-        <Text style={{textAlign:"left", marginLeft:"12%", marginTop:"5%", color:"grey"}}>shade</Text>
-        <Defs>
-          <LinearGradient id="brightnessStroke" >
-            <Stop offset="0%" stopColor="#000" id="0"/>
-            <Stop offset="100%" stopColor="#fff" id="1"/>
-          </LinearGradient>
-        </Defs>
-        <VictoryArea
-          data={locations}
-          interpolation="natural"
-          style={{
-            data: { fill: 'url(#brightnessStroke)', width:widthBars, stroke: "black", strokeWidth: 2 }
-          }}
-          cornerRadius={3}
-        />
-        <VictoryAxis
-        tickFormat={x => getTickDisplay(x)}
-        />
-        <VictoryAxis style={{ 
-          axis: {stroke: "transparent"}, 
-          ticks: {stroke: "transparent"},
-          tickLabels: { fill:"transparent"} 
-      }} />
-      </VictoryChart>
-      </View>
-      <View style={{height:200, marginTop:-30}}>
-      <VictoryChart
-        domainPadding={{y:[0, 10]}}
-        style={{height:200}}
-        width={Dimensions.get('window').width * 0.98}
-        height={Dimensions.get('window').width * 0.5}
-      >
-        <Text style={{textAlign:"left", marginLeft:"12%", marginTop:"5%", color:"grey"}}>colour (hue)</Text>
-        <Defs>
-          <LinearGradient id="gradientHUE" >
-            {gradientHUE()}
-          </LinearGradient>
-        </Defs>
-        <VictoryArea
-          data={locationsHUE}
-          interpolation="natural"
-          style={{
-            data: { fill: 'url(#gradientHUE)', width:widthBars, stroke: "black", strokeWidth: 2 }
-          }}
-          cornerRadius={3}
-        />
-        <VictoryAxis
-        tickFormat={x => getTickDisplay(x)}
-        />
-        <VictoryAxis style={{ 
-          axis: {stroke: "transparent"}, 
-          ticks: {stroke: "transparent"},
-          tickLabels: { fill:"transparent"} 
-      }} />
-
-      </VictoryChart>
-      </View>
-      </Animated.View>}
+  return (
+    <View>
+      <Landscape width={width} height={HEIGHT} horizon={HORIZON} title="how often" subtitle="shade"
+        accessibilityLabel="how often each shade was given, from dark to light"
+        front={getLabels([[0.1, 'dark'], [0.5, 'medium'], [0.9, 'light']])}>
+        <Mountain id="shade" base={HORIZON} points={getRidge(colours.map((c) => c.l / 100))} stops={shadeStops} />
+      </Landscape>
+      <View style={{ height: 14 }} />
+      <Landscape width={width} height={HEIGHT} horizon={HORIZON} title="how often" subtitle="colour"
+        accessibilityLabel="how often each hue was given"
+        front={getLabels([[0.06, 'red'], [0.18, 'yellow'], [0.35, 'green'], [0.52, 'cyan'], [0.67, 'blue'], [0.84, 'pink']])}>
+        <Mountain id="hue" base={HORIZON} points={getRidge(colours.map((c) => c.h / 360))} stops={hueStops} />
+      </Landscape>
     </View>
-    )
-}
-
-const styles = StyleSheet.create({
-  
-    valuesText: {
-      fontSize:16,
-      color:"black"
-    },
-
-});
+  );
+};
 
 export default RepartitionGraphColours;

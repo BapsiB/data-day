@@ -1,6 +1,7 @@
 import DeviceInfo from 'react-native-device-info';
 import DataManager from './dataManager';
 import React from 'react';
+import Theme from './theme';
 import {  Modal, View, StyleSheet, Text, Pressable, Linking } from 'react-native';
 
 const UpdateManager = (props) => {
@@ -64,7 +65,7 @@ const UpdateManager = (props) => {
         <View style={styles.centeredView}>
             <View style={styles.modalView}>
                 <Text style={styles.modalText}>Baptiste just released a newer version!! 🥳</Text>
-                <Text style={[styles.modalText, {color:"grey", marginBottom:20}]}>{compText}</Text>
+                <Text style={[styles.modalText, {color:Theme.inkSoft, marginBottom:20}]}>{compText}</Text>
                 <View style={{flexDirection: "row"}}>
                     <Pressable
                     style={[styles.button, styles.buttonClose]}
@@ -105,7 +106,7 @@ const styles = StyleSheet.create({
       },
       modalView: {
         margin: 20,
-        backgroundColor: "white",
+        backgroundColor: Theme.card,
         borderRadius: 20,
         padding: 35,
         alignItems: "center",
@@ -121,22 +122,23 @@ const styles = StyleSheet.create({
       button: {
         borderRadius: 20,
         padding: 10,
-        elevation: 2,
+        elevation: 0,
+        paddingHorizontal: 16,
         marginHorizontal:5
       },
       buttonOpen: {
         backgroundColor: "#Fbc4FF",
       },
       buttonClose: {
-        backgroundColor: "#2196F3",
+        backgroundColor: Theme.mint,
       },
       textStyle: {
-        color: "white",
+        color: Theme.ink,
         fontWeight: "bold",
         textAlign: "center"
       },
       modalText: {
-        color:"black",
+        color:Theme.ink,
         textAlign: "center"
       }
  });

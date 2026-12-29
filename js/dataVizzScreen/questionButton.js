@@ -1,98 +1,80 @@
-import { Text, StyleSheet, TouchableOpacity, Image, View } from 'react-native';
-import React, { useState } from 'react';
-import { SwipeItem, SwipeButtonsContainer, SwipeProvider } from 'react-native-swipe-item';
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import DataManager from '../dataManager.tsx';
-import SharedConstants from '../sharedConstants.js';
+import Theme from '../theme';
+import MiniMountain from './landscape/miniMountain';
+import { isColourQuestion } from './landscape/questionValues';
 
-const QuestionButtonVizz = (props) => {
+/*
+* A question in the list below the landscape. The circle shows or hides its mountain.
+*/
+const QuestionButtonVizz = ({ question, changeCallback, onOpen }) => {
+  const canToggle = !isColourQuestion(question);
+  const isVisible = DataManager.getQuestionVisibility(question.id);
 
-  const question = DataManager.getQuestionWithId(props.questionId);
-
-  const [toggleValue, setToggleValue] = React.useState(DataManager.getQuestionVisibility());
-
-  const openQuestionVisu = () => {
-    props.navigation.navigate(question.id + "vizz")
+  const toggleVisibility = () => {
+    DataManager.setQuestionVisibility(question.id, !isVisible);
+    changeCallback();
   };
-
-  const VisibilityToggled = () => {
-    const newValue = !toggleValue;
-    setToggleValue(newValue);
-    DataManager.setQuestionVisibility(question.id, newValue);
-    props.changeCallback();
-  };
-
-  function getStyleColourButton() {
-    if(toggleValue) {
-      return [styles.colourButtton, {backgroundColor:question.getColour()}];
-    }
-    else {
-      return [styles.colourButttonClosed, {backgroundColor:"#aaa"}]
-    }
-  }
 
   return (
-  <View style={{flexDirection: "row", marginBottom:5, alignItems: 'center',}}>
-    <View style={{flex:1}}>
-    <TouchableOpacity onPress={VisibilityToggled}>
-      <View style={getStyleColourButton()}>
-
-      </View>
-    </TouchableOpacity>
+    <View style={styles.row}>
+      {canToggle
+        ? <TouchableOpacity onPress={toggleVisibility} style={styles.toggle} accessibilityRole="switch"
+            accessibilityState={{ checked: isVisible }} accessibilityLabel={'show the mountain of ' + question.text}>
+            <View style={[styles.circle, { borderColor: question.getColour() }, isVisible && { backgroundColor: question.getColour() }]} />
+          </TouchableOpacity>
+        : <View style={styles.toggle} />}
+      <TouchableOpacity style={styles.button} onPress={onOpen} accessibilityRole="button">
+        <Text style={styles.text}>{question.text}</Text>
+        <View style={styles.mountain}>
+          <MiniMountain question={question} width={76} height={34} days={30} fadeColour={Theme.card} />
+        </View>
+      </TouchableOpacity>
     </View>
-    <View style={{flex:10}}>
-    <TouchableOpacity style={[styles.questionsButtons, {textAlign: 'center', justifyContent: 'center',}]} onPress={()=>{openQuestionVisu();}}>
-          <Text style={{fontSize: 16, color:"black", textAlign:'left', justifyContent: 'center'}}>
-              {props.title}
-          </Text>
-    </TouchableOpacity>
-    </View>
-  </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  questionsButtons: {
-    marginVertical:3,
-    marginHorizontal:5,
-    paddingHorizontal:3,
-    borderWidth:0,
-    height:50,
-    flex:1,
-    borderRadius:10,
-    borderColor:"black",
-    justifyContent: 'left',
-    textAlign: 'left',
-    backgroundColor:"white",
-    paddingHorizontal:10,
-    paddingVertical:2,
-    height:"100%"
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+    backgroundColor: Theme.card,
+    borderRadius: 20,
+    overflow: 'hidden',
   },
-
-  colourButtton: {
-    borderRadius:10,
-    height:20,
-    width:20,
-    borderWidth:1,
-    borderColor:"grey",
+  toggle: {
+    width: 48,
+    height: 54,
+    alignItems: 'center',
     justifyContent: 'center',
-    textAlign: 'center',
   },
-
-  colourButttonClosed: {
-    // borderBottomRightRadius:10, 
-    // borderBottomLeftRadius:10,
-    borderRadius:8,
-    height:16,
-    width:16,
-    marginLeft:2,
-    marginTop:2,
-    borderWidth:1,
-    borderColor:"white",
-    justifyContent: 'center',
-    textAlign: 'center',
-    borderTopWidth:0,
-    opacity:0.3
-  }
+  circle: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 2,
+  },
+  button: {
+    flex: 1,
+    minHeight: 54,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  text: {
+    flex: 1,
+    paddingVertical: 8,
+    fontFamily: Theme.font,
+    fontSize: 14,
+    color: Theme.ink,
+  },
+  mountain: {
+    width: 76,
+    height: 34,
+    marginLeft: 8,
+    alignSelf: 'flex-end',
+  },
 });
 
 export default QuestionButtonVizz;

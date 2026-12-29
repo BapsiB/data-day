@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
 import SharedConstants from '../sharedConstants.js';
 import DataManager from '../dataManager.tsx';
+import Theme from '../theme';
 import HeaderDate from '../headerDate.js';
 
 class AnswerYesNo extends React.Component {
@@ -43,14 +44,14 @@ class AnswerYesNo extends React.Component {
             <View style={{margin: 50, flexDirection: "column", justifyContent: 'center'}}>
                 <View style={{margin: 50, flexDirection: "row", justifyContent: 'center'}}>
                     <TouchableOpacity style={[SharedConstants.styles.BaseButtons, this.getStyle(answer == 1)]} onPress={()=>{this.onPress(true);}}>
-                        <Text style={[SharedConstants.styles.textButton, {color:"black"}]}>YES</Text>
+                        <Text style={[SharedConstants.styles.textButton, {color:Theme.ink}]}>YES</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={[SharedConstants.styles.BaseButtons, this.getStyle(answer == 0)]} onPress={()=>{this.onPress(false);}}>
-                        <Text style={[SharedConstants.styles.textButton, {color:"black"}]}>NO</Text>
+                        <Text style={[SharedConstants.styles.textButton, {color:Theme.ink}]}>NO</Text>
                     </TouchableOpacity>
                 </View>
                 <TouchableOpacity style={{justifyContent: 'center', alignItems:'center', height:50, marginVertical:-20 }} onPress={()=>{this.onPressRemoveData();}}>
-                    <Text style={[SharedConstants.styles.textButton, {color:"black", textDecorationLine: 'underline'}]}>I DON'T KNOW</Text>
+                    <Text style={[SharedConstants.styles.textButton, {color:Theme.ink, textDecorationLine: 'underline'}]}>I DON'T KNOW</Text>
                 </TouchableOpacity>
             </View>
         );
@@ -67,7 +68,7 @@ const styles = StyleSheet.create({
     yesNoButtonsSelected: {
         margin:20,
         height:70,
-        backgroundColor: "#eef",
+        backgroundColor: Theme.mint,
         width:130
     },
  });
