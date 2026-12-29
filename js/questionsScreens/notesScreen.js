@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Text, Image, StyleSheet, View, TouchableOpacity, Button, Dimensions, TouchableWithoutFeedback } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import SharedConstants from '../sharedConstants.js';
 import DataManager from '../dataManager.tsx';
 import Draggable from 'react-native-draggable';
@@ -109,9 +110,10 @@ const NotesScreen = ({navigation}) => {
   </Draggable>
   );
 
-  useEffect(() => {
+  // Notes are written on another screen, so refresh each time we come back.
+  useFocusEffect(React.useCallback(() => {
     updateNotes();
-  }, []);
+  }, []));
 
   return (
     <View style={{flex:2, flexDirection: "row", width:"100%", backgroundColor:"white"}}>

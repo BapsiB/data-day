@@ -61,18 +61,14 @@ return (
 )
 }
 
+const StackIn = createStackNavigator();
+
 /*
 * old main screen, showing the questions as a list.
 */
 const QuestionsListView = ({ navigation }) => {
 
     const [screenId, setScreenId] = React.useState(0);
-    const unsubscribe = navigation.addListener('state', (e) => {
-      // You can get the raw navigation state (partial state object of the root navigator)
-      if(e.data.state.routeNames[e.data.state.index] == "Home") {
-        forceUpdate();
-      }
-    });
 
     function switchScreen() {
       let lScreenId = (screenId + 1) % 2;
@@ -91,10 +87,7 @@ const QuestionsListView = ({ navigation }) => {
       navigation.navigate("Timeline");
     }
 
-    const forceUpdate = React.useReducer(() => ({}))[1]
-
     const lSizeFooter = 65;
-    const StackIn = createStackNavigator();
 
     return (
         <View style={{ flex: 1}}>

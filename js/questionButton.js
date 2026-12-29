@@ -210,7 +210,6 @@ function displayMarkers() {
     }
   }
 
-  console.log('DBG render btn', questionId, 'isAnswered', isAnswered, 'norm', answerNorm, 'q', !!question);
   const colourTextEdit = Utils.increase_brightness(SharedConstants.coloursTheme.colourDarker, 50);
   const styleAns = isAnswered ? [styles.alreadyAnswered] : styles.notAlreadyAnswered;
 

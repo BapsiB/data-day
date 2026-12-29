@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Text, StyleSheet, View, TouchableOpacity, Image, FlatList } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import SharedConstants from '../sharedConstants.js';
 import DataManager from '../dataManager';
 import HeaderDate from '../headerDate.js';
@@ -13,6 +14,7 @@ const MeasuresScreen = ({ navigation, date }) => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [arrayQuestions, setArrayQuestions] = useState([]);
   const [arrayNotes, setArrayNotes] = useState([]);
+  const [dropCount, setDropCount] = useState(0);
 
   useEffect(() => {
     DataManager.addQuestionsListener("MeasuresScreen", updateQuestions);
@@ -31,6 +33,12 @@ const MeasuresScreen = ({ navigation, date }) => {
     setArrayQuestions(filtered);
   }, []);
 
+  // Answers change on other screens and with the selected date, so refresh in both cases.
+  useFocusEffect(updateQuestions);
+  useEffect(() => {
+    HeaderDate.addChangeCallback("MeasuresScreen", updateQuestions);
+  }, [updateQuestions]);
+
   const editQuestion = useCallback((questionId) => {
     navigation.navigate("Question Editor", { questionID: questionId });
   }, [navigation]);
@@ -45,6 +53,7 @@ const MeasuresScreen = ({ navigation, date }) => {
 
   const reorderQuestions = useCallback((data) => {
     setArrayQuestions(data);
+    setDropCount((count) => count + 1);
     // Here you would typically update the order in your DataManager
     // DataManager.updateQuestionsOrder(data);
   }, []);
@@ -144,7 +153,9 @@ const MeasuresScreen = ({ navigation, date }) => {
         <DraggableFlatList
           data={arrayQuestions}
           renderItem={renderQuestionButton}
-          keyExtractor={(item) => item.id}
+          // New keys after each drop: react-native-draggable-flatlist 4.0.3 otherwise leaves
+          // the cards shifted out of place on React Native's new architecture.
+          keyExtractor={(item) => item.id + "-" + dropCount}
           onDragEnd={({ data }) => reorderQuestions(data)}
           ListHeaderComponent={ListHeaderComponent}
           ListFooterComponent={ListFooterComponent}
