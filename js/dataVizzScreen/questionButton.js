@@ -4,7 +4,7 @@ import { SwipeItem, SwipeButtonsContainer, SwipeProvider } from 'react-native-sw
 import DataManager from '../dataManager.tsx';
 import SharedConstants from '../sharedConstants.js';
 
-export default QuestionButtonVizz = (props) => {
+const QuestionButtonVizz = (props) => {
 
   const question = DataManager.getQuestionWithId(props.questionId);
 
@@ -94,3 +94,5 @@ const styles = StyleSheet.create({
     opacity:0.3
   }
 });
+
+export default QuestionButtonVizz;

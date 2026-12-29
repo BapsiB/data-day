@@ -1,10 +1,11 @@
 import SharedConstants from './sharedConstants.js';
 import DataManager from './dataManager.tsx';
-import { SafeAreaView, TextInput, Text, Pressable, Modal, View, StyleSheet, Alert } from 'react-native';
+import { TextInput, Text, Pressable, Modal, View, StyleSheet, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from 'react-native-paper';
 import React, {useState} from "react";
 import Share from 'react-native-share';
-var { DocumentDirectoryPath, writeFile, readDir }  = require('react-native-fs');
+import { DocumentDirectoryPath, writeFile } from '@dr.pogodin/react-native-fs';
 import { jsonToCSV } from 'react-native-csv'
 
 class Backup {
@@ -84,7 +85,7 @@ class Backup {
         const [objectToStore, setObjectToStore] = useState(null);
         const [modalVisible, setModalVisible] = useState(false);
 
-        textChanged = function(text) {
+        const textChanged = function(text) {
           if(text.length) {
             const lObject = isObject(text);
             if(!lObject) {
@@ -128,7 +129,7 @@ class Backup {
 
           let dayCount = 0;
           let questionCount = 0;
-          for(i in objectToStore) {
+          for(let i in objectToStore) {
             const data = objectToStore[i];
             if(data[0].includes("@DataDay:") ) {
               dayCount++;

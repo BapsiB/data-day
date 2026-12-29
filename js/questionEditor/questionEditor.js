@@ -15,10 +15,9 @@ const QuestionEditor = (props) => {
   if(props.route.params) {
     if(props.route.params.questionID !== undefined) {
       fromQuestion = DataManager.getQuestionWithId(props.route.params.questionID);
-      if(!fromQuestion) {
-        return;
+      if(fromQuestion) {
+        lQuestionType = fromQuestion.type;
       }
-      lQuestionType = fromQuestion.type;
     }
     else if(props.route.params.startType !== undefined) {
       lQuestionType =props.route.params.startType;
@@ -30,6 +29,11 @@ const QuestionEditor = (props) => {
   const [options, onSetOptions] = React.useState(fromQuestion ? fromQuestion.options : {});
   const [colour, onSetColour] = React.useState(fromQuestion && fromQuestion.getColour() ? fromQuestion.getColour() : getRandomColour());
   const [modalVisible, setModalVisible] = useState(false);
+
+  // The question no longer exists (it has just been deleted). This has to come after the hooks.
+  if(props.route.params && props.route.params.questionID !== undefined && !fromQuestion) {
+    return null;
+  }
 
 function getRandomColour() {
   const index = Math.round(Math.random() * SharedConstants.coloursSet.length);
@@ -84,7 +88,7 @@ function onPressAddQuestion() {
       DataManager.addQuestion(questionText, questionType, lOption, colour);
     }
     
-    props.navigation.navigate("Home");
+    props.navigation.navigate("Home", undefined, { pop: true });
 }
 
 const lDisableAddButton = questionText.length == 0;
@@ -138,10 +142,10 @@ const lDisableAddButton = questionText.length == 0;
 function getQuestionExample(questionType) {
     const lRandom = Math.floor(Math.random() * 3);
     let lQuestions = [];
-    lYesNoQuestions = [];
-    lQuantityQuestions = [];
-    lIntensityQuestions = [];
-    lNotesQuestions = [];
+    const lYesNoQuestions = [];
+    const lQuantityQuestions = [];
+    const lIntensityQuestions = [];
+    const lNotesQuestions = [];
     lYesNoQuestions.push("did you remember your dream?");
     lYesNoQuestions.push("did you drink alcohol?");
     lYesNoQuestions.push("have you talked to a friend?");

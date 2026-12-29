@@ -6,7 +6,6 @@ import RepartitionGraph from './repartitionGraph.js'
 import RepartitionGraphColours from './repartitionGraphColours'
 import TextDataExtraction from './textDataExtraction'
 import SingleQuestionTimeGraph from './singleQuestionTimeGraph'
-import { parseSync } from "@babel/core";
 import sharedConstants from "../sharedConstants.js";
 
 const DataVisualisationSingleQuestion = (props) => {

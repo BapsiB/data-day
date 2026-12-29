@@ -1,7 +1,5 @@
-import { PrivateValueStore } from '@react-navigation/native';
 import React, { useState, useEffect, useRef } from 'react';
 import { Text, View, TouchableOpacity, StyleSheet, Dimensions, Animated, PanResponder } from 'react-native';
-import { shadow } from 'react-native-paper';
 import Draggable from 'react-native-draggable';
 import sharedConstants from '../sharedConstants';
 
@@ -74,7 +72,7 @@ const MySlider = (props) => {
             <View
 
             style={{
-                ...StyleSheet.absoluteFillObject,
+                ...StyleSheet.absoluteFill,
                 backgroundColor:trackColour,
                 borderRadius:35,
                 height: "100%",

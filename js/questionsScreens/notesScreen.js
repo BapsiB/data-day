@@ -5,7 +5,7 @@ import DataManager from '../dataManager.tsx';
 import Draggable from 'react-native-draggable';
 import Utils from '../utils.js'
 import HeaderDate from '../headerDate.js';
-import Icon from 'react-native-vector-icons/FontAwesome5';
+import Icon from '@react-native-vector-icons/fontawesome5';
 import Svg, { Path } from 'react-native-svg';
 
 const NotesScreen = ({navigation}) => {

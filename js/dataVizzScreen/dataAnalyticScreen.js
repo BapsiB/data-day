@@ -1,9 +1,9 @@
 import React, {useRef, useEffect} from "react";
-import { StyleSheet, View, Dimensions, ScrollView, SafeAreaView, Text, useWindowDimensions } from "react-native";
+import { StyleSheet, View, Dimensions, ScrollView, Text, useWindowDimensions } from "react-native";
 import { TabView, SceneMap, TabBar } from 'react-native-tab-view';
 import DataVisualisationScreen from "./dataVisualisationScreen";
 import AIAnalyticScreen from "./AIAnalytics";
-import Icon from 'react-native-vector-icons/FontAwesome5';
+import Icon from '@react-native-vector-icons/fontawesome5';
 
 const DataVisuRoute = () => (
   <DataVisualisationScreen></DataVisualisationScreen>
@@ -18,6 +18,12 @@ const renderScene = SceneMap({
   second: AIRoute,
 });
 
+const getTabLabel = ({ route }) => (
+  <Text style={{ color:"#777", margin: 0, fontFamily:"Montserrat-Regular"}}>
+    {route.title}
+  </Text>
+);
+
 const getTabBar = props => (
   <TabBar
     {...props}
@@ -28,11 +34,6 @@ const getTabBar = props => (
     //     size={30}
     //   />
     // )}
-    renderLabel={({ route, focused, color }) => (
-      <Text style={{ color:"#777", margin: 0, fontFamily:"Montserrat-Regular"}}>
-        {route.title}
-      </Text>
-    )}
     indicatorStyle={{ backgroundColor: '#9d9' }}
     style={{ backgroundColor: '#f5f5f5' }}
   />
@@ -55,6 +56,7 @@ const DataAnalyticScreen = () => {
       onIndexChange={setIndex}
       initialLayout={{ width: layout.width }}
       renderTabBar={getTabBar}
+      commonOptions={{ label: getTabLabel }}
     />
   );
 }

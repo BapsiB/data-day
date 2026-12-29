@@ -4,7 +4,7 @@ import SharedConstants from '../sharedConstants.js';
 import DataManager from '../dataManager';
 import HeaderDate from '../headerDate.js';
 import QuestionButton from '../questionButton';
-import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
+import SimpleLineIcons from '@react-native-vector-icons/simple-line-icons';
 import DraggableFlatList from 'react-native-draggable-flatlist';
 import LinearGradient from 'react-native-linear-gradient';
 import Utils from '../utils'
@@ -33,6 +33,10 @@ const MeasuresScreen = ({ navigation, date }) => {
 
   const editQuestion = useCallback((questionId) => {
     navigation.navigate("Question Editor", { questionID: questionId });
+  }, [navigation]);
+
+  const editNote = useCallback((noteId) => {
+    navigation.navigate("Answer Screen", { id: noteId });
   }, [navigation]);
 
   const toggleEditMode = useCallback(() => {
@@ -118,7 +122,7 @@ const MeasuresScreen = ({ navigation, date }) => {
       </TouchableOpacity>
       <View style={{ height: 30 }} />
     </>
-  ), [arrayNotes, addQuestion]);
+  ), [arrayNotes, addQuestion, editNote]);
 
   const ListEmptyComponent = useCallback(() => (
     <View>

@@ -7,8 +7,8 @@ import SharedConstants from './sharedConstants.js';
 import LinearGradient from 'react-native-linear-gradient';
 import HeaderDate from './headerDate';
 import Utils from './utils'
-import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
-import Entypo from 'react-native-vector-icons/Entypo';
+import SimpleLineIcons from '@react-native-vector-icons/simple-line-icons';
+import Entypo from '@react-native-vector-icons/entypo';
 import QuestionButtonViz from './dataVizzScreen/questionButtonViz';
 import Svg, { Path } from 'react-native-svg';
 
@@ -22,7 +22,7 @@ const colourTextAnswered = '#000';
 const colourButtonBack = '#f7f7f7';
 let colourButtonBackAnswered = '#fff';
 
-export default QuestionButton = ({title, navigation, questionId, changeCallback, editCallback, isEditMode, onDragStart, isBeingDragged}) => {
+const QuestionButton = ({title, navigation, questionId, changeCallback, editCallback, isEditMode, onDragStart, isBeingDragged}) => {
 
     const itemRef = useRef(true);
     const valueAnim = useRef(new Animated.Value(0)).current;
@@ -210,6 +210,7 @@ function displayMarkers() {
     }
   }
 
+  console.log('DBG render btn', questionId, 'isAnswered', isAnswered, 'norm', answerNorm, 'q', !!question);
   const colourTextEdit = Utils.increase_brightness(SharedConstants.coloursTheme.colourDarker, 50);
   const styleAns = isAnswered ? [styles.alreadyAnswered] : styles.notAlreadyAnswered;
 
@@ -440,3 +441,5 @@ const styles = StyleSheet.create({
       backgroundColor: colourButtonBackAnswered,
     }
 });
+
+export default QuestionButton;

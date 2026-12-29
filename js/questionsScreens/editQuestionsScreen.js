@@ -9,7 +9,6 @@ import {
   createStackNavigator
 } from '@react-navigation/stack';
 import { DragSortableView } from 'react-native-drag-sort'
-import { color } from 'react-native-reanimated';
 
 const EditQuestionsScreen = ({navigation}) => {
   const StackIn = createStackNavigator();

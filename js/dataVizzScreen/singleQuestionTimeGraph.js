@@ -99,7 +99,7 @@ const SngleQuestionTimeGraph = (props) => {
 
     let components = [];
     const colour = questionToCompare.getColour() ? questionToCompare.getColour() : "#c43a31";
-    width = 0.4 * Dimensions.get('window').width / data.length;
+    const width = 0.4 * Dimensions.get('window').width / data.length;
     // return <VictoryArea interpolation="step" key={questionToCompare.id} data={dataToCompare} x="date" y="value" style={{ data: { fill: 'url(#gradientStroke)', fillOpacity: 0.3, stroke: colour, strokeWidth: 1 } }}/>;
     return (<VictoryArea
       x="date" y="value"

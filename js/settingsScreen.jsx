@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View, StyleSheet, TouchableOpacity, Image, Modal, Pressable } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import Icon from '@react-native-vector-icons/fontawesome5';
+import MaterialIcons from '@react-native-vector-icons/material-icons';
 
 const SettingsScreen = (props) => {
 

@@ -4,7 +4,7 @@ import HeaderDate from './headerDate.js';
 import Utils from './utils.js'
 import MeasuresScreen from './questionsScreens/measuresScreen.js'
 import NotesScreen from './questionsScreens/notesScreen.js'
-import { Image, TouchableOpacity, TouchableHighlight, StyleSheet, Animated, View, HStack, Divider } from 'react-native';
+import { Image, TouchableOpacity, TouchableHighlight, StyleSheet, Animated, View } from 'react-native';
 import {
   createStackNavigator
 } from '@react-navigation/stack';

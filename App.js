@@ -12,17 +12,13 @@ import QuestionsListView from './js/questionsListView.js'
 
 import Utils from './js/utils.js'
 import DataManager from './js/dataManager'
-import { NavigationContainer, useRoute } from '@react-navigation/native';
+import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { navigationRef } from './js/Utils/NavigationService';
-import { createDrawerNavigator, DrawerContentScrollView, DrawerItemList, DrawerItem } from '@react-navigation/drawer';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import Fontisto from 'react-native-vector-icons/Fontisto';
 
-import { Image, TouchableOpacity, TouchableHighlight, StyleSheet, Animated, View, HStack, Divider } from 'react-native';
-import sharedConstants from './js/sharedConstants.js';
+import { Image, StatusBar, StyleSheet, View } from 'react-native';
+import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import EditQuestionsScreen from './js/questionsScreens/editQuestionsScreen.js';
 import SettingsScreen from './js/settingsScreen.jsx';
 import DataAnalyticScreen from './js/dataVizzScreen/dataAnalyticScreen.js';
@@ -44,7 +40,7 @@ function JournalStackScreen() {
       <JournalStack.Screen name="Timeline" component={TimelineView} options={{ headerShown: false }} />
       {/* <JournalStack.Screen name="Calendar" component={CalendarComponent} options={{ headerShown: false }} /> */}
       <JournalStack.Screen name="Question Editor" component={QuestionEditor} options={{ headerShown:false }}/>
-      <JournalStack.Screen name="Answer Screen" component={AnswerScreen} options={{ headerShown:false, unmountOnBlur: true}}/>
+      <JournalStack.Screen name="Answer Screen" component={AnswerScreen} options={{ headerShown:false }}/>
       {getStackNavigator()}
     </JournalStack.Navigator>
   )
@@ -97,9 +93,12 @@ const MyStack = () => {
   const colourFocused = "#ccc";
 
   return (
+    <SafeAreaProvider>
+    <StatusBar barStyle="dark-content" />
     <View style={{height:"100%", width:"100%"}}>
     {!questionLoaded && <Image style={{resizeMode: 'cover', width:"100%", height:"100%"}} source={require("./resources/splash.jpg")}></Image>}
     {questionLoaded &&
+    <SafeContent>
     <NavigationContainer ref={navigationRef}>
           <Tab.Navigator screenOptions={{ headerShown: false }} initialRouteName="Journal">
             <Tab.Screen
@@ -154,83 +153,38 @@ const MyStack = () => {
 
         </Tab.Navigator>
     </NavigationContainer>
+    </SafeContent>
     }
     {!introFinished && <Intro style={{position:"absolute", width:"100%", height:"100%", zIndex: 10, elevation:3 }} callback={() => {setIntroFinished(true)}}/>}
     
+    </View>
+    </SafeAreaProvider>
+  );
+};
+
+/*
+* Keeps the screens below the status bar and the notch. Both iOS and Android now draw apps edge to edge.
+* The top inset is used up here, so the navigators inside must not add it a second time.
+*/
+const SafeContent = ({ children }) => {
+  const insets = useSafeAreaInsets();
+  const innerInsets = React.useMemo(() => ({ ...insets, top: 0 }), [insets]);
+  return (
+    <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: "white" }}>
+      <SafeAreaInsetsContext.Provider value={innerInsets}>
+        {children}
+      </SafeAreaInsetsContext.Provider>
     </View>
   );
 };
 
 function getStackNavigator() {
-  listQuestions = DataManager.getQuestions();
+  const listQuestions = DataManager.getQuestions();
   let optionsForth = Utils.horizontalScreenAnimation;
   optionsForth.headerShown = false;
   const listItemsforth = listQuestions.map((d) => <JournalStack.Screen name={d.id + "vizz"} component={DataVisualisationSingleQuestion} options={{headerShown:false}} key={d.id} initialParams={{ questionId: d.id }} />);
   // basically because i didn't find a better way, we put twice the screens with different animation.
   return listItemsforth;
-}
-
-function CustomDrawerContent(props) {
-  return (
-    <DrawerContentScrollView {...props}>
-      <DrawerItem 
-        icon={({ focused, color, size }) => <Icon color={"#555"} size={20} name={focused ? 'pluscircleo' : 'plus'} />}
-        label="Add New Question"
-        onPress={() => props.navigation.navigate("Question Editor", {startType: sharedConstants.questionTypes.QUESTION_TYPE_YES_NO})}
-      />
-      <DrawerItem
-        style={{}}
-        icon={({ focused, color, size }) => <Icon color={"#555"} size={20} name={'edit'} />}
-        label="Edit Questions"
-        onPress={() => props.navigation.navigate("Questions List Editor")}
-      />
-      <View
-        style= {{
-            borderBottomWidth: 1,
-            borderColor: '#E2E4E8',
-        }}
-      />
-      <DrawerItem
-        style={{opacity:0.5}}
-        icon={() => <Fontisto color={"#555"} size={20} name={'laboratory'} />}
-        label="Laboratory (coming up)"
-        onPress={()=>{}}
-      />
-      <DrawerItem
-        style={{opacity:0.5}}
-        icon={() => <Icon color={"#555"} size={20} name={'robot'} />}
-        label="AI (coming up)"
-        onPress={()=>{}}
-      />
-      <View
-        style= {{
-            borderBottomWidth: 1,
-            borderColor: '#E2E4E8',
-        }}
-      />
-      <DrawerItem
-        icon={({ focused, color, size }) => <MaterialIcons color={"#555"} size={20} name={'backup'} />}
-        label="Backup/Export"
-        onPress={()=>{props.navigation.navigate("Backup")}}
-      />
-      <DrawerItem
-        icon={({ focused, color, size }) => <MaterialIcons color={"#555"} size={20} name={'settings-backup-restore'} />}
-        label="Restore"
-        onPress={() => props.navigation.navigate("Restore")}
-      />
-      <View
-        style= {{
-            borderBottomWidth: 1,
-            borderColor: '#E2E4E8',
-        }}
-      />
-      <DrawerItem
-        icon={({ focused, color, size }) => <MaterialIcons color={"#555"} size={20} name={'bug-report'} />}
-        label="Debug"
-        onPress={() => props.navigation.navigate("Debug")}
-      />
-    </DrawerContentScrollView>
-  );
 }
 
 const MainView = ({ navigation }) => {

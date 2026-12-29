@@ -1,5 +1,5 @@
 import React, {useRef, useEffect} from "react";
-import { StyleSheet, View, Dimensions, ScrollView, SafeAreaView, Text } from "react-native";
+import { StyleSheet, View, Dimensions, ScrollView, Text } from "react-native";
 import { VictoryArea, VictoryChart, VictoryAxis, VictoryTheme, VictoryZoomContainer } from "victory-native";
 import DataManager from '../dataManager.tsx';
 import SharedConstants from '../sharedConstants.js';
@@ -14,7 +14,7 @@ const DataVisualisationScreen = () => {
 
 
   function getStackNavigator() {
-    listQuestions = DataManager.getQuestions();
+    const listQuestions = DataManager.getQuestions();
     let optionsForth = Utils.horizontalScreenAnimation;
     optionsForth.headerShown = false;
     // let optionsBack = Utils.horizontalScreenAnimationRightToLeft;
@@ -63,7 +63,7 @@ const DataVisualisationAll = (props) => {
         const question = DataManager.getQuestionWithId(questionData.questionId);
         const colour = question.getColour() ? question.getColour() : "#c43a31";
         id++;
-        interpolation = (question.type == SharedConstants.questionTypes.QUESTION_TYPE_YES_NO) ? "step" : "monotoneX";
+        const interpolation = (question.type == SharedConstants.questionTypes.QUESTION_TYPE_YES_NO) ? "step" : "monotoneX";
         components.push(<VictoryArea interpolation={interpolation} key={id} data={item} x="date" y="value" style={{ data: { fill: Utils.increase_brightness(colour, coeff * 90), fillOpacity: 1, stroke: Utils.increase_brightness(colour, coeff * 60), strokeWidth: 3 } }}/>);
       }
     }

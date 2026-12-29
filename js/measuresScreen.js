@@ -5,7 +5,7 @@ import DataManager from '../dataManager.tsx';
 import HeaderDate from '../headerDate.js';
 import QuestionButton from '../questionButton'
 import { SwipeProvider } from 'react-native-swipe-item';
-import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
+import SimpleLineIcons from '@react-native-vector-icons/simple-line-icons';
 
 const MeasuresScreen = ({navigation, date}) => {
 

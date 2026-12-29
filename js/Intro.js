@@ -3,13 +3,13 @@ import AppState from './appState';
 import SharedConstants from './sharedConstants';
 import React, {useState, useEffect, useRef} from "react";
 import { StyleSheet, Text, TextInput, View, Image, Animated, Easing, TouchableOpacity, Dimensions, Button } from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import Icon from '@react-native-vector-icons/material-icons';
 import QuestionType from './questionEditor/questionEditorType';
 import QuestionOptions from './questionEditor/questionEditorOptions';
 import QuestionColour from './questionEditor/questionEditorColour';
 import DataManager from './dataManager';
 
-export default  Intro = (props) => {
+const Intro = (props) => {
     const currentIntroIndex = 1;
 
     const [needToDisplay, setNeedToDisplay] = useState(false);
@@ -359,3 +359,5 @@ const styles = StyleSheet.create({
             flex:1
           },
   });
+
+export default Intro;

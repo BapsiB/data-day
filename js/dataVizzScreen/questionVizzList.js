@@ -1,11 +1,12 @@
-import { Text, StyleSheet, TouchableOpacity, ScrollView, View, SafeAreaView } from 'react-native';
+import { Text, StyleSheet, TouchableOpacity, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useEffect } from 'react';
 import { SwipeItem, SwipeButtonsContainer, SwipeProvider } from 'react-native-swipe-item';
 import DataManager from '../dataManager.tsx';
 import SharedConstants from '../sharedConstants.js';
 import QuestionButtonVizz from './questionButton.js';
 
-export default QuestionVizzList = (props) => {
+const QuestionVizzList = (props) => {
 
   const [arrayQuestions, setArrayQuestions] = React.useState([]);
     useEffect(() => {
@@ -42,3 +43,5 @@ const styles = StyleSheet.create({
       marginHorizontal:20,
     }
    });
+
+export default QuestionVizzList;

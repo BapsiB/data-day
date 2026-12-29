@@ -91,7 +91,7 @@ class Question {
         let data = [];
         const that = this;
         for(let i in allData) {
-            dataDay = allData[i];
+            const dataDay = allData[i];
             const dateStr = dataDay.date;
             if (daysCount) {
                 const lDateToCompareTo = upToDay ? upToDay : new Date();
@@ -104,7 +104,7 @@ class Question {
             }
 
             for(let j in dataDay.values) {
-                dayVal = dataDay.values[j];
+                const dayVal = dataDay.values[j];
                 if(that.id == dayVal.id) {
                     const valNorm = normalizeValue ? this.normalizeValue(dayVal.v) : dayVal.v;
                     if(dayVal.v !== null) {

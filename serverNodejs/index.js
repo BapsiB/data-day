@@ -13,12 +13,22 @@ const os = require('os');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid'); // For generating unique identifiers
 
+// Secrets live in serverNodejs/.env, which is not committed. See .env.example.
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+const missingEnv = ['DB_PASSWORD', 'SESSION_SECRET'].filter(name => !process.env[name]);
+if (missingEnv.length > 0) {
+  throw new Error(`Missing environment variables: ${missingEnv.join(', ')}. See serverNodejs/.env.example.`);
+}
+
 const util = require('util');
 const OpenAI = require('openai').default;
 
 const outputLog = fs.createWriteStream('./outputLog.log');
 
-const openaiApiKey = 'REMOVED_OPENAI_KEY';
+const openaiApiKey = process.env.OPENAI_API_KEY || '';
+if (!openaiApiKey) {
+  console.warn('OPENAI_API_KEY is not set: AI features will fail.');
+}
 const openai = new OpenAI({ apiKey: openaiApiKey });
 console.log("is local " + process.env.IS_LOCAL);
 const IS_LOCAL = process.env.IS_LOCAL != "false";
@@ -43,19 +53,19 @@ const rootUrl = IS_LOCAL ? '' : '/my-data-2';
 const dbConfig = IS_LOCAL ? {
   host: 'localhost',
   user: 'root',
-  password: 'REMOVED',
+  password: process.env.DB_PASSWORD,
   database: 'my_data_db'
 } :
   {
   host: 'localhost',
   user: 'lebaptis_my_data',
-  password: 'REMOVED',
+  password: process.env.DB_PASSWORD,
   database: 'lebaptis_my_data'
 };
 
 const app = express();
 app.use(express.urlencoded({ extended: true })); // for parsing application/x-www-form-urlencoded
-app.use(session({ secret: 'REMOVED', resave: false, saveUninitialized: true }));
+app.use(session({ secret: process.env.SESSION_SECRET, resave: false, saveUninitialized: true }));
 app.use(passport.initialize());
 app.use(passport.session());
 app.use(express.json());

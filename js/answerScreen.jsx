@@ -55,18 +55,18 @@ const AnswerScreen = (props) => {
             >{localQuestion.text}</Text>
           </View>
           <View style={{ flex: 3 }}>
-            {getProperAnswerElement(localQuestion)}
+            {getProperAnswerElement(localQuestion, props.navigation)}
           </View>
         </View>
         {hasNextPrevButton &&
           <View style={{ justifyContent: 'flex-end', alignItems: 'center', flexDirection: "row", backgroundColour: "blue", marginVertical: 10 }}>
-            <TouchableOpacity style={[SharedConstants.styles.BaseButtons, { flex: 1 }]} onPress={() => { nextQuestion(false, false); }}>
+            <TouchableOpacity style={[SharedConstants.styles.BaseButtons, { flex: 1 }]} onPress={() => { nextQuestion(false, false, props.navigation); }}>
               <Text style={SharedConstants.styles.textButton}>PREV</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[SharedConstants.styles.BaseButtons, { flex: 2 }]} onPress={() => { onReturn(hasNextPrevButton); }}>
               <Text style={SharedConstants.styles.textButton}>BACK</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[SharedConstants.styles.BaseButtons, { flex: 1 }]} onPress={() => { nextQuestion(true, lTakeUnansweredOnly); }}>
+            <TouchableOpacity style={[SharedConstants.styles.BaseButtons, { flex: 1 }]} onPress={() => { nextQuestion(true, lTakeUnansweredOnly, props.navigation); }}>
               <Text style={SharedConstants.styles.textButton}>NEXT</Text>
             </TouchableOpacity>
           </View>
@@ -75,7 +75,7 @@ const AnswerScreen = (props) => {
     )
   }
 
-  function nextQuestion(goNext, takeUnansweredOnly) {
+  function nextQuestion(goNext, takeUnansweredOnly, stackNavigation) {
 
     let onlyTakeEmptyAnswer = takeUnansweredOnly;
 
@@ -94,37 +94,38 @@ const AnswerScreen = (props) => {
     }
     setCurrentQuestion(nextQuestionToDisplay);
     if (goNext) {
-      props.navigation.navigate(nextQuestionToDisplay.id, { questionIDNot: nextQuestionToDisplay.id });
+      stackNavigation.navigate(nextQuestionToDisplay.id, { questionIDNot: nextQuestionToDisplay.id }, { pop: true });
     }
     else {
-      props.navigation.navigate(nextQuestionToDisplay.id + "-back", { questionIDNot: nextQuestionToDisplay.id })
+      stackNavigation.navigate(nextQuestionToDisplay.id + "-back", { questionIDNot: nextQuestionToDisplay.id }, { pop: true });
     }
 
   }
 
-  function answerGiven() {
+  function answerGiven(stackNavigation) {
     if (automaticNextQuestion) {
-      nextQuestion(true, true);
+      nextQuestion(true, true, stackNavigation);
     }
   }
 
-  function getProperAnswerElement(aCurrentQuestion) {
+  function getProperAnswerElement(aCurrentQuestion, stackNavigation) {
+    const onAnswer = () => answerGiven(stackNavigation);
 
     switch (aCurrentQuestion.type) {
       case SharedConstants.questionTypes.QUESTION_TYPE_YES_NO:
-        return (<AnswerYesNo date={HeaderDate.getDate()} question={aCurrentQuestion} callback={answerGiven} key={aCurrentQuestion.id} />);
+        return (<AnswerYesNo date={HeaderDate.getDate()} question={aCurrentQuestion} callback={onAnswer} key={aCurrentQuestion.id} />);
         break;
       case SharedConstants.questionTypes.QUESTION_TYPE_NUMBER:
-        return (<AnswerSlider date={HeaderDate.getDate()} callback={answerGiven} question={aCurrentQuestion} key={aCurrentQuestion.id} />)
+        return (<AnswerSlider date={HeaderDate.getDate()} callback={onAnswer} question={aCurrentQuestion} key={aCurrentQuestion.id} />)
         break;
       case SharedConstants.questionTypes.QUESTION_TYPE_INTENSITY:
-        return (<AnswerSlider date={HeaderDate.getDate()} callback={answerGiven} question={aCurrentQuestion} key={aCurrentQuestion.id} />)
+        return (<AnswerSlider date={HeaderDate.getDate()} callback={onAnswer} question={aCurrentQuestion} key={aCurrentQuestion.id} />)
         break;
       case SharedConstants.questionTypes.QUESTION_TYPE_COLOUR:
-        return (<AnswerColour date={HeaderDate.getDate()} callback={answerGiven} question={aCurrentQuestion} key={aCurrentQuestion.id} />)
+        return (<AnswerColour date={HeaderDate.getDate()} callback={onAnswer} question={aCurrentQuestion} key={aCurrentQuestion.id} />)
         break;
       case SharedConstants.questionTypes.QUESTION_TYPE_NOTE:
-        return (<AnswerNote date={HeaderDate.getDate()} callback={answerGiven} navigation={props.navigation} question={aCurrentQuestion} key={aCurrentQuestion.id} />)
+        return (<AnswerNote date={HeaderDate.getDate()} callback={onAnswer} navigation={props.navigation} question={aCurrentQuestion} key={aCurrentQuestion.id} />)
         break;
     }
   }
@@ -136,7 +137,7 @@ const AnswerScreen = (props) => {
       return <StackIn.Screen name={lCurrentQuestion.id} component={AnswerComponent} options={options} key={lCurrentQuestion.id} initialParams={{ questionId: lCurrentQuestion.id, haveNextPrevButton: false }} />
     }
 
-    listQuestions = DataManager.getQuestions();
+    const listQuestions = DataManager.getQuestions();
     let optionsForth = Utils.horizontalScreenAnimation;
     optionsForth.true = false;
 
@@ -160,9 +161,9 @@ const AnswerScreen = (props) => {
 
   function onReturn(goHome) {
     if (goHome)
-      props.navigation.navigate("Home");
+      props.navigation.navigate("Home", undefined, { pop: true });
     else
-      props.navigation.navigate("Home", { screen: 'Notes' });
+      props.navigation.navigate("Home", { screen: 'Notes' }, { pop: true });
   }
 
   return (
