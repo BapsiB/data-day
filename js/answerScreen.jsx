@@ -1,283 +1,237 @@
-import React, { useState } from 'react';
-import { Text, View, StyleSheet, TouchableOpacity, Image, Modal, Pressable } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import SharedConstants from './sharedConstants.js';
 import DataManager from './dataManager.tsx';
 import AnswerYesNo from './answerComponents/answerYesNo.js';
 import AnswerSlider from './answerComponents/answerSlider.js';
 import AnswerNote from './answerComponents/answerNote.js';
 import AnswerColour from './answerComponents/answerColour.js';
-import AnimationPlayer from './Utils/AnimationPlayer';
-import HeaderDate from './headerDate.js';
-import Utils from './utils.js';
+import { useSelectedDate } from './headerDate.js';
 import Theme from './theme';
-import { skyLayout } from './Utils/skyBackground';
-import {
-  createStackNavigator
-} from '@react-navigation/stack';
+import { IconButton } from './ui/buttons';
+import DayTitle from './ui/dayTitle';
+import Dialog from './ui/dialog';
+import Icon from './ui/icon';
+import ProgressRing from './ui/progressRing';
+import { isoDay } from './Utils/dates';
 
-const AnswerScreen = (props) => {
+const TYPES = SharedConstants.questionTypes;
+const ANSWERS = {
+  [TYPES.QUESTION_TYPE_YES_NO]: AnswerYesNo,
+  [TYPES.QUESTION_TYPE_NUMBER]: AnswerSlider,
+  [TYPES.QUESTION_TYPE_INTENSITY]: AnswerSlider,
+  [TYPES.QUESTION_TYPE_COLOUR]: AnswerColour,
+  [TYPES.QUESTION_TYPE_NOTE]: AnswerNote,
+};
+const PAUSE = 450; // the answer stays visible for a moment before the next question comes.
 
-  const [modalVisible, setModalVisible] = useState(false);
-  const lCurrentQuestion = DataManager.getQuestionWithId(props.route.params.id);
-  const lTakeUnansweredOnly = props.route.params.onlyTakeUnanswered;
+/*
+* One question to answer, with the other ones on its left and right.
+* automaticNextQuestion: goes to the next question once an answer has been given.
+*/
+const AnswerScreen = ({ navigation, route }) => {
+  const { id, onlyTakeUnanswered, automaticNextQuestion } = route.params;
+  const date = useSelectedDate();
+  const { width } = useWindowDimensions();
+  const [question, setQuestion] = useState(DataManager.getQuestionWithId(id));
+  const [isFinished, setIsFinished] = useState(false);
+  const slide = useRef(new Animated.Value(0)).current;
+  const isSliding = useRef(false);
+  const pause = useRef(null);
+  // The segments below the question show what has been answered.
+  const refresh = React.useReducer((n) => n + 1, 0)[1];
 
-  /*
-   * defines wether we want to go next question after setting an answer.
-   */
-  const automaticNextQuestion = props.route.params.automaticNextQuestion;
+  useEffect(() => () => clearTimeout(pause.current), []);
 
-  const [currentQuestion, setCurrentQuestion] = React.useState(lCurrentQuestion);
-
-  const images: ImageSourcePropType[] = [
-    require('../resources/animation_dance/frame_1_1.png'),
-    require('../resources/animation_dance/frame_1_2.png'),
-    require('../resources/animation_dance/frame_1_3.png'),
-    require('../resources/animation_dance/frame_1_4.png'),
-    require('../resources/animation_dance/frame_1_5.png'),
-    require('../resources/animation_dance/frame_1_6.png'),
-    require('../resources/animation_dance/frame_1_7.png'),
-    require('../resources/animation_dance/frame_1_8.png'),
-    // Add more images as necessary
-  ];
-
-  const StackIn = createStackNavigator();
-
-  const AnswerComponent = (props) => {
-    const hasNextPrevButton = props.route.params.haveNextPrevButton === undefined ? true : props.route.params.haveNextPrevButton;
-    const [localQuestion, setLocalQuestion] = React.useState(DataManager.getQuestionWithId(props.route.params.questionId));
-
-    return (
-      <View style={{ flex: 1 }}>
-        <View style={{ flex: 1 }} />
-        <View style={{ flex: 6 }}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.questionText}
-              adjustsFontSizeToFit={true}
-              numberOfLines={2}
-            >{localQuestion.text}</Text>
-          </View>
-          <View style={{ flex: 3 }}>
-            {getProperAnswerElement(localQuestion, props.navigation)}
-          </View>
-        </View>
-        {hasNextPrevButton &&
-          <View style={{ justifyContent: 'flex-end', alignItems: 'center', flexDirection: "row", backgroundColour: "blue", marginVertical: 10 }}>
-            <TouchableOpacity style={[SharedConstants.styles.BaseButtons, { flex: 1 }]} onPress={() => { nextQuestion(false, false, props.navigation); }}>
-              <Text style={SharedConstants.styles.textButton}>PREV</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[SharedConstants.styles.BaseButtons, { flex: 2 }]} onPress={() => { onReturn(hasNextPrevButton); }}>
-              <Text style={SharedConstants.styles.textButton}>BACK</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[SharedConstants.styles.BaseButtons, { flex: 1 }]} onPress={() => { nextQuestion(true, lTakeUnansweredOnly, props.navigation); }}>
-              <Text style={SharedConstants.styles.textButton}>NEXT</Text>
-            </TouchableOpacity>
-          </View>
-        }
-      </View>
-    )
+  if (!question) { // it has been deleted since.
+    return null;
   }
 
-  function nextQuestion(goNext, takeUnansweredOnly, stackNavigation) {
+  const Answer = ANSWERS[question.type];
+  const isNote = question.isNote();
 
-    let onlyTakeEmptyAnswer = takeUnansweredOnly;
-
-    if (goNext === undefined) {
+  function goTo(forward, onlyUnanswered) {
+    clearTimeout(pause.current);
+    if (isSliding.current) {
       return;
     }
-
-    // undefined means it comes from the answer slider.
-    if (onlyTakeEmptyAnswer === undefined) {
-      onlyTakeEmptyAnswer = false;
-    }
-    const nextQuestionToDisplay = DataManager.getNextQuestion(currentQuestion.id, goNext, onlyTakeEmptyAnswer, true, HeaderDate.getDate());
-    if (nextQuestionToDisplay == null) {
-      setModalVisible(true);
+    const next = DataManager.getNextQuestion(question.id, forward, !!onlyUnanswered, true, date);
+    if (!next) {
+      setIsFinished(true);
       return;
     }
-    setCurrentQuestion(nextQuestionToDisplay);
-    if (goNext) {
-      stackNavigation.navigate(nextQuestionToDisplay.id, { questionIDNot: nextQuestionToDisplay.id }, { pop: true });
+    if (next.id === question.id) {
+      return;
     }
-    else {
-      stackNavigation.navigate(nextQuestionToDisplay.id + "-back", { questionIDNot: nextQuestionToDisplay.id }, { pop: true });
-    }
-
+    isSliding.current = true;
+    const move = (toValue, easing) => Animated.timing(slide, { toValue, easing, duration: 180, useNativeDriver: true });
+    move(forward ? -1 : 1, Easing.in(Easing.quad)).start(() => {
+      setQuestion(next);
+      slide.setValue(forward ? 1 : -1);
+      move(0, Easing.out(Easing.quad)).start(() => { isSliding.current = false; });
+    });
   }
 
-  function answerGiven(stackNavigation) {
+  function answerGiven() {
+    refresh();
     if (automaticNextQuestion) {
-      nextQuestion(true, true, stackNavigation);
+      clearTimeout(pause.current);
+      pause.current = setTimeout(() => goTo(true, true), PAUSE);
     }
   }
 
-  function getProperAnswerElement(aCurrentQuestion, stackNavigation) {
-    const onAnswer = () => answerGiven(stackNavigation);
-
-    switch (aCurrentQuestion.type) {
-      case SharedConstants.questionTypes.QUESTION_TYPE_YES_NO:
-        return (<AnswerYesNo date={HeaderDate.getDate()} question={aCurrentQuestion} callback={onAnswer} key={aCurrentQuestion.id} />);
-        break;
-      case SharedConstants.questionTypes.QUESTION_TYPE_NUMBER:
-        return (<AnswerSlider date={HeaderDate.getDate()} callback={onAnswer} question={aCurrentQuestion} key={aCurrentQuestion.id} />)
-        break;
-      case SharedConstants.questionTypes.QUESTION_TYPE_INTENSITY:
-        return (<AnswerSlider date={HeaderDate.getDate()} callback={onAnswer} question={aCurrentQuestion} key={aCurrentQuestion.id} />)
-        break;
-      case SharedConstants.questionTypes.QUESTION_TYPE_COLOUR:
-        return (<AnswerColour date={HeaderDate.getDate()} callback={onAnswer} question={aCurrentQuestion} key={aCurrentQuestion.id} />)
-        break;
-      case SharedConstants.questionTypes.QUESTION_TYPE_NOTE:
-        return (<AnswerNote date={HeaderDate.getDate()} callback={onAnswer} navigation={props.navigation} question={aCurrentQuestion} key={aCurrentQuestion.id} />)
-        break;
-    }
-  }
-
-  function getStackNavigator() {
-    // in case it's a note, we are in a different system. there will be no next and prev buttons.
-    if (lCurrentQuestion.type == SharedConstants.questionTypes.QUESTION_TYPE_NOTE) {
-      let options = { headerShown: false };
-      return <StackIn.Screen name={lCurrentQuestion.id} component={AnswerComponent} options={options} key={lCurrentQuestion.id} initialParams={{ questionId: lCurrentQuestion.id, haveNextPrevButton: false }} />
-    }
-
-    const listQuestions = DataManager.getQuestions();
-    let optionsForth = Utils.horizontalScreenAnimation;
-    optionsForth.true = false;
-
-    let optionsBack = Utils.horizontalScreenAnimationRightToLeft;
-    optionsBack.true = false;
-    const listItemsforth = listQuestions.map((d) =>
-      <StackIn.Screen name={d.id} component={AnswerComponent} options={optionsForth} key={d.id} initialParams={{ questionId: d.id }} />
-    );
-    // basically because i didn't find a better way, we put twice the screens with different animation.
-    const listItemsback = listQuestions.map((d) => <StackIn.Screen name={d.id + "-back"} component={AnswerComponent} options={optionsBack} key={d.id + "-back"} initialParams={{ questionId: d.id }} />);
-    return listItemsforth.concat(listItemsback);
-  }
-
-  const forceUpdate = React.useReducer(() => ({}))[1]
-
-  function dateChanged() {
-    forceUpdate();
-  }
-
-  HeaderDate.addChangeCallback("AnswerScreen", dateChanged);
-
-  function onReturn(goHome) {
-    if (goHome)
-      props.navigation.navigate("Home", undefined, { pop: true });
-    else
-      props.navigation.navigate("Home", { screen: 'Notes' }, { pop: true });
-  }
+  const goHome = () => navigation.navigate('Home', undefined, { pop: true });
 
   return (
-    <View style={{ flex: 1 }}>
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => {
-          setModalVisible(!modalVisible);
-        }}
-      >
-        <View style={styles.centeredView}>
-          <View style={styles.modalView}>
-            <Text style={styles.modalText}>You went through all the questions!</Text>
-            <View syles={styles.successAnimation}>
-              <AnimationPlayer images={images} frameRate={6} />
-            </View>
-            <View style={{ flexDirection: "row" }}>
-              <Pressable
-                style={[styles.button, styles.buttonClose]}
-                onPress={() => setModalVisible(false)}
-              >
-                <Text style={styles.textStyle}>CONTINUE</Text>
-              </Pressable>
-              <Pressable
-                style={[styles.button, styles.buttonClose]}
-                onPress={() => onReturn(true)}
-              >
-                <Text style={styles.textStyle}>HOME</Text>
-              </Pressable>
-            </View>
-
-          </View>
-        </View>
-      </Modal>
-
-      <View style={{ flex: 1 }}>
-        {HeaderDate.getHeader()}
-        <View style={{ flex: 1 }}>
-          <StackIn.Navigator initialRouteName={currentQuestion.id} screenLayout={skyLayout}>
-            {getStackNavigator()}
-          </StackIn.Navigator>
-        </View>
+    <View style={styles.screen}>
+      <View style={styles.header}>
+        <IconButton name={isNote ? 'left' : 'close'} label="back" onPress={goHome} />
+        <DayTitle small={true} />
+        <View style={styles.headerSide} />
       </View>
+
+      <Animated.View style={[styles.content, {
+        opacity: slide.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, 1, 0] }),
+        transform: [{ translateX: slide.interpolate({ inputRange: [-1, 1], outputRange: [-width / 3, width / 3] }) }],
+      }]}>
+        <View style={[styles.question, isNote && styles.questionNote]}>
+          <Text style={styles.questionText} adjustsFontSizeToFit={true} minimumFontScale={0.7} numberOfLines={3}>{question.text}</Text>
+        </View>
+        <View style={[styles.answer, isNote && styles.answerNote]}>
+          <Answer key={question.id + isoDay(date)} question={question} date={date} callback={answerGiven} />
+        </View>
+      </Animated.View>
+
+      {!isNote && (
+        <View style={styles.footer}>
+          <IconButton name="left" label="previous question" onPress={() => goTo(false, false)} />
+          <Progress current={question.id} date={date} />
+          <IconButton name="right" label="next question" onPress={() => goTo(true, onlyTakeUnanswered)} />
+        </View>
+      )}
+
+      {isFinished && <Finished onClose={() => setIsFinished(false)} onDone={goHome} />}
     </View>
   );
-}
+};
+
+/* A segment for each question, which gets its colour once it is answered. The current one is thicker. */
+const Progress = ({ current, date }) => (
+  <View style={styles.progress} accessible={false}>
+    {DataManager.getQuestions().map((q) => {
+      const isAnswered = (DataManager.getAnswerForQuestion(q.id, date) ?? null) !== null;
+      return <View key={q.id} style={[styles.segment, q.id === current && styles.segmentCurrent, isAnswered && { backgroundColor: q.getColour() }]} />;
+    })}
+  </View>
+);
+
+const RING = 112;
+
+/* Every question is answered: the ring of the day closes. */
+const Finished = ({ onClose, onDone }) => {
+  const [ratio, setRatio] = useState(0);
+  const pop = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const grow = new Animated.Value(0);
+    grow.addListener(({ value }) => setRatio(value));
+    Animated.timing(grow, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }).start(({ finished }) => {
+      if (finished) {
+        Animated.spring(pop, { toValue: 1, useNativeDriver: true, bounciness: 14 }).start();
+      }
+    });
+    return () => { grow.stopAnimation(); grow.removeAllListeners(); };
+  }, [pop]);
+
+  return (
+    <Dialog onClose={onClose}>
+      <View style={styles.finished} accessible={true} accessibilityLabel="everything is answered">
+        <View style={StyleSheet.absoluteFill}><ProgressRing size={RING} weight={5} ratio={ratio} /></View>
+        <Animated.View style={{ transform: [{ scale: pop }] }}><Icon name="check" size={56} weight={1.6} colour={Theme.gold} /></Animated.View>
+      </View>
+      <IconButton name="right" label="back to the home screen" solid={true} onPress={onDone} style={styles.done} />
+    </Dialog>
+  );
+};
 
 const styles = StyleSheet.create({
-  questionText: {
-    marginVertical: 0,
-    marginHorizontal: 20,
-    color: Theme.ink,
-    fontSize: 25,
-    textAlignVertical: 'center',
-    textAlign: 'center',
-    fontFamily: 'Montserrat-Regular'
-  },
-  centeredView: {
+  screen: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 22
   },
-  modalView: {
-    margin: 20,
-    backgroundColor: Theme.card,
-    borderRadius: 26,
-    padding: 35,
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5
+  header: {
+    height: 56,
+    paddingHorizontal: Theme.gutter - 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  button: {
-    borderRadius: 18,
-    padding: 10,
-    elevation: 0,
-    marginHorizontal: 12,
-    paddingHorizontal: 18,
-    
+  headerSide: {
+    width: Theme.touch,
   },
-
-  successAnimation: {
-    height: 500,
-    width: 500
+  content: {
+    flex: 1,
   },
-
-  buttonOpen: {
-    backgroundColor: Theme.mint,
+  question: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 80,
+    maxHeight: 176,
+    paddingHorizontal: 32,
+    justifyContent: 'center',
   },
-  buttonClose: {
-    backgroundColor: Theme.mint,
+  questionNote: {
+    flexGrow: 0,
   },
-  textStyle: {
+  answer: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  answerNote: {
+    justifyContent: 'flex-start',
+  },
+  questionText: {
+    fontFamily: Theme.fontMedium,
+    fontSize: 24,
+    lineHeight: 32,
     color: Theme.ink,
-    textAlign: "center"
+    textAlign: 'center',
   },
-  modalText: {
-    marginBottom: 15,
-    textAlign: "center",
-    color: Theme.ink,
-    fontSize: 25
+  footer: {
+    height: 64,
+    paddingHorizontal: Theme.gutter - 8,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
-
-
+  progress: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: 16,
+    gap: 4,
+  },
+  segment: {
+    flex: 1,
+    maxWidth: 24,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: Theme.line,
+  },
+  segmentCurrent: {
+    height: 10,
+    borderRadius: 5,
+  },
+  finished: {
+    width: RING,
+    height: RING,
+    marginTop: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  done: {
+    marginTop: 24,
+  },
 });
 
 export default AnswerScreen;

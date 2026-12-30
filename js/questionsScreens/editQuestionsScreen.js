@@ -80,7 +80,7 @@ const EditQuestionsList = ({navigation}) => {
   const renderItem = (item,index) => {
     return (
       <View key={item.id} style={styles.item}>
-        <QuestionButtonEdit title={item.text} questionId={item.id} key={item.id} navigation={navigation} changeCallback={updateQuestions} editCallback={editQuestion}></QuestionButtonEdit>
+        <QuestionButtonEdit question={item} key={item.id} onPress={() => editQuestion(item.id)}/>
       </View>
     )
   }

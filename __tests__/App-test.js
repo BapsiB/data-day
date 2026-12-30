@@ -33,11 +33,12 @@ const textOf = node =>
 const findTexts = (tree, text) =>
   tree.root.findAll(node => node.type === Text && textOf(node) === text);
 
-const press = async (tree, text) => {
-  let node = findTexts(tree, text).pop();
-  while (node && !node.props.onPress) {
-    node = node.parent;
-  }
+// Most buttons only have an icon: they are found by what a screen reader says.
+const findButton = (tree, label) =>
+  tree.root.findAll(node => node.props.onPress && node.props.accessibilityLabel === label).pop();
+
+const press = async (tree, label) => {
+  const node = findButton(tree, label);
   await act(async () => node.props.onPress());
   await settle();
 };
@@ -75,10 +76,17 @@ it('shows the saved questions on the home screen', () => {
 it('shows a new answer after coming back to the home screen', async () => {
   expect(findTexts(tree, 'yes')).toHaveLength(0);
 
-  await press(tree, QUESTION);
-  await press(tree, 'YES');
+  await press(tree, QUESTION + ' not answered');
+  await press(tree, 'yes');
   expect(DataManager.getAnswerForQuestion('1', HeaderDate.getDate())).toBe(1);
 
-  await press(tree, 'BACK');
+  await press(tree, 'back');
   await waitFor(() => findTexts(tree, 'yes').length > 0);
+
+  // and once it is removed.
+  await press(tree, QUESTION + ' yes');
+  await press(tree, 'remove the answer');
+  expect(DataManager.getAnswerForQuestion('1', HeaderDate.getDate())).toBeNull();
+  await press(tree, 'back');
+  await waitFor(() => findTexts(tree, 'yes').length === 0);
 });

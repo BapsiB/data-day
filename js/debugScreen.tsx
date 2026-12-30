@@ -1,52 +1,36 @@
-import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import { View } from 'react-native';
 import DataManager from './dataManager';
 import AppState from './appState';
+import { Button } from './ui/buttons';
+import Dialog, { DialogActions } from './ui/dialog';
+import { listStyles, Row, RowGroup } from './ui/rows';
 
 const DebugScreen = () => {
+    const [isErasing, setIsErasing] = useState(false);
+    const close = () => setIsErasing(false);
 
-    function onResetIntro() {
-        AppState.resetIntro();
-    }
-
-    function onResetData() {
+    function eraseAll() {
         DataManager.clearAll();
+        close();
     }
 
     return (
-        <View style={styles.mainView}>
-            <TouchableOpacity style={styles.buttonStyle} onPress={() => { onResetIntro(); }}>
-                <Text style={styles.buttonText}>Reset Intro</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.buttonStyle} onPress={() => { onResetData(); }}>
-                <Text style={styles.buttonText}>Erase All Data</Text>
-            </TouchableOpacity>
+        <View style={listStyles.page}>
+            <RowGroup>
+                <Row icon="replay" text="Reset intro" onPress={() => AppState.resetIntro()} />
+                <Row icon="trash" text="Erase all data" danger={true} onPress={() => setIsErasing(true)} />
+            </RowGroup>
+            {isErasing && (
+                <Dialog icon="trash" danger={true} title="Erase all data?" message="This can't be undone." onClose={close}>
+                    <DialogActions>
+                        <Button text="Cancel" kind="quiet" onPress={close} />
+                        <Button text="Erase" kind="danger" onPress={eraseAll} />
+                    </DialogActions>
+                </Dialog>
+            )}
         </View>
     )
 }
 
 export default DebugScreen;
-
-const styles = StyleSheet.create({
-    mainView: {
-        justifyContent: 'center', //Centered horizontally
-        alignItems: 'center', //Centered vertically
-    },
-    buttonStyle: {
-        margin: 20,
-        backgroundColor: "white",
-        borderRadius: 10,
-        borderWidth: 1,
-        width: 300,
-        height: 50,
-        justifyContent: 'center', //Centered horizontally
-        alignItems: 'center', //Centered vertically
-    },
-
-    buttonText: {
-        color: "#444",
-        fontSize: 20,
-        textAlign: 'center',
-
-    }
-
-});

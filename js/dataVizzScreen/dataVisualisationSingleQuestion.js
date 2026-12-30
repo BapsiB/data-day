@@ -1,21 +1,20 @@
 import React, { useCallback, useReducer } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import DataManager from '../dataManager.tsx';
 import Theme from '../theme';
+import { IconButton } from '../ui/buttons';
 import RepartitionGraph from './repartitionGraph.js';
 import RepartitionGraphColours from './repartitionGraphColours';
 import SingleQuestionTimeGraph from './singleQuestionTimeGraph';
 import TextDataExtraction from './textDataExtraction';
 import { isColourQuestion } from './landscape/questionValues';
 
-const MARGIN = 14;
-
 const DataVisualisationSingleQuestion = (props) => {
   const refresh = useReducer((n) => n + 1, 0)[1];
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
 
-  const width = useWindowDimensions().width - 2 * MARGIN;
+  const width = useWindowDimensions().width - 2 * Theme.gutter;
   const question = DataManager.getQuestionWithId(props.route.params.questionId);
   if (!question) { // it has been deleted since.
     return null;
@@ -25,11 +24,9 @@ const DataVisualisationSingleQuestion = (props) => {
   const Repartition = isColourQuestion(question) ? RepartitionGraphColours : RepartitionGraph;
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.side} onPress={() => props.navigation.goBack()} hitSlop={10} accessibilityRole="button" accessibilityLabel="back">
-          <Text style={styles.back}>‹</Text>
-        </TouchableOpacity>
+        <IconButton name="left" label="back" onPress={() => props.navigation.goBack()} />
         <Text style={styles.questionText} adjustsFontSizeToFit={true} numberOfLines={2}>{question.text}</Text>
         <View style={styles.side} />
       </View>
@@ -41,34 +38,27 @@ const DataVisualisationSingleQuestion = (props) => {
 };
 
 const styles = StyleSheet.create({
-  page: {
-    flex: 1,
-    backgroundColor: Theme.mist,
-  },
   content: {
-    padding: MARGIN,
-    paddingBottom: 30,
-    gap: 18,
+    paddingHorizontal: Theme.gutter,
+    paddingBottom: 24,
+    gap: 20,
   },
   header: {
+    minHeight: 56,
+    marginHorizontal: -12,
+    marginBottom: -8,
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 8,
   },
   side: {
-    width: 28,
-  },
-  back: {
-    fontFamily: Theme.font,
-    fontSize: 32,
-    lineHeight: 36,
-    color: Theme.mauve,
+    width: Theme.touch,
   },
   questionText: {
     flex: 1,
-    color: Theme.ink,
-    fontSize: 21,
     fontFamily: Theme.fontBold,
+    fontSize: 18,
+    lineHeight: 24,
+    color: Theme.ink,
     textAlign: 'center',
   },
 });

@@ -4,11 +4,11 @@ import LinearGradient from 'react-native-linear-gradient';
 import Theme from '../theme';
 
 /*
-* The pink sky turning into the lake, behind a screen.
+* The page behind every screen: the pink of the sky fades away below the header.
 */
 const SkyBackground = ({ children }) => (
   <View style={styles.container}>
-    <LinearGradient colors={[Theme.sky, Theme.skyLow, '#d6cbc8', Theme.lake]} locations={[0, 0.35, 0.65, 1]} style={StyleSheet.absoluteFill} />
+    <LinearGradient colors={[Theme.sky, Theme.mist]} locations={[0, 0.45]} style={StyleSheet.absoluteFill} />
     {children}
   </View>
 );
@@ -19,6 +19,7 @@ export const skyLayout = ({ children }) => <SkyBackground>{children}</SkyBackgro
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: Theme.mist,
   },
 });
 

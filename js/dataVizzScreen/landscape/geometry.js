@@ -142,6 +142,19 @@ export function ridgeOutline(range, getX, getY, base, loneHalfWidth = 45) {
   return range.map((p) => [getX(p.day), getY(p.value)]);
 }
 
+/*
+* Gives a ridge which starts after the first day, or stops before the last one, a slope instead of a cliff.
+*/
+export function withFoothills(outline, range, from, to, base, slope) {
+  const [first, last] = [outline[0], outline[outline.length - 1]];
+  if (range.length === 1) {
+    return outline;
+  }
+  const before = range[0].day > from ? [[first[0] - slope, base], [first[0] - slope * 0.4, base - (base - first[1]) * 0.45]] : [];
+  const after = range[range.length - 1].day < to ? [[last[0] + slope * 0.4, base - (base - last[1]) * 0.45], [last[0] + slope, base]] : [];
+  return [...before, ...outline, ...after];
+}
+
 /* All the dots as one path: hundreds of separate circles would be slow to draw. */
 export function dotsPath(points, r) {
   return points.map(([x, y]) => `M${round(x - r)},${round(y)}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0Z`).join('');
@@ -170,8 +183,7 @@ export function quantityBins(points, min, max) {
   const size = (max - min) / count;
   const format = (n) => String(Math.round(n * 10) / 10);
   const bins = Array.from({ length: count }, (_, i) => ({
-    label: oneByOne ? format(min + i) : format(min + i * size),
-    name: oneByOne ? format(min + i) : `${format(min + i * size)} – ${format(min + (i + 1) * size)}`,
+    label: oneByOne ? format(min + i) : `${format(min + i * size)}–${format(min + (i + 1) * size)}`,
     share: 0,
   }));
   for (const { value } of points) {

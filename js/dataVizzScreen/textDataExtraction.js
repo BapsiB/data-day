@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Theme from '../theme';
+import Theme, { softShadow } from '../theme';
+import Icon from '../ui/icon';
 import Utils from '../utils.js';
 import { dayNumber, formatDay } from './landscape/geometry';
 import { getPoints, isColourQuestion, isYesNoQuestion } from './landscape/questionValues';
@@ -21,7 +22,7 @@ const TextDataExtraction = ({ data, question }) => {
 
   const tiles = isColourQuestion(question) ? getColourTiles() : getNumberTiles();
   tiles.push({ name: 'answers', text: String(points.length) });
-  tiles.push({ name: 'first answer', text: formatDay(points[0].day, true) });
+  tiles.push({ name: 'since', text: formatDay(points[0].day, true) });
 
   function getNumberTiles() {
     const values = points.map((p) => p.value);
@@ -32,14 +33,24 @@ const TextDataExtraction = ({ data, question }) => {
       const percent = (value) => Math.round(value * 100) + '%';
       return [
         { name: 'yes', text: percent(average) },
-        { name: 'yes, last 30 days', text: recent.length >= MIN_ANSWERS ? percent(mean(recent)) : 'not enough data' },
+        getRecentTile(recent, average, percent),
       ];
     }
     return [
-      { name: 'average', text: average.toFixed(1) },
-      { name: 'last 30 days', text: recent.length >= MIN_ANSWERS ? mean(recent).toFixed(1) : 'not enough data' },
-      { name: 'usual deviation', text: '± ' + mean(values.map((v) => Math.abs(v - average))).toFixed(1) },
+      { name: 'average', text: average.toFixed(1), detail: '± ' + mean(values.map((v) => Math.abs(v - average))).toFixed(1) },
+      getRecentTile(recent, average, (value) => value.toFixed(1)),
     ];
+  }
+
+  /* The arrow compares it to the average of all the answers. */
+  function getRecentTile(recent, average, format) {
+    const name = 'last 30 days';
+    if (recent.length < MIN_ANSWERS) {
+      return { name, text: '–' };
+    }
+    const text = format(mean(recent));
+    const isSame = text === format(average);
+    return { name, text, trend: isSame ? null : mean(recent) > average ? 'rising' : 'falling' };
   }
 
   function getColourTiles() {
@@ -55,7 +66,11 @@ const TextDataExtraction = ({ data, question }) => {
           <Text style={styles.name}>{tile.name}</Text>
           {tile.colour
             ? <View style={[styles.swatch, { backgroundColor: tile.colour }]} />
-            : <Text style={[styles.value, tile.text.length > 7 && styles.valueLong]}>{tile.text}</Text>}
+            : <View style={styles.row}>
+                <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit={true}>{tile.text}</Text>
+                {tile.detail && <Text style={styles.detail}>{tile.detail}</Text>}
+                {tile.trend && <Icon name={tile.trend} size={20} colour={question.getColour()} weight={2.4} />}
+              </View>}
         </View>
       ))}
     </View>
@@ -66,34 +81,44 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    margin: -5,
+    gap: Theme.gap,
   },
   tile: {
     flexGrow: 1,
-    flexBasis: '28%',
-    minHeight: 74,
-    margin: 5,
-    padding: 13,
-    borderRadius: 18,
+    flexBasis: '40%',
+    height: 88,
+    padding: 16,
+    borderRadius: 20,
     backgroundColor: Theme.card,
     justifyContent: 'space-between',
+    ...softShadow,
   },
   name: {
-    fontFamily: Theme.font,
+    fontFamily: Theme.fontMedium,
     fontSize: 12,
+    lineHeight: 16,
     color: Theme.inkSoft,
   },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   value: {
+    flexShrink: 1,
     fontFamily: Theme.fontBold,
-    fontSize: 21,
+    fontSize: 22,
+    lineHeight: 28,
     color: Theme.ink,
   },
-  valueLong: {
-    fontSize: 14,
+  detail: {
+    fontFamily: Theme.fontMedium,
+    fontSize: 13,
+    color: Theme.inkSoft,
   },
   swatch: {
-    height: 22,
-    borderRadius: 11,
+    height: 24,
+    borderRadius: 12,
   },
 });
 

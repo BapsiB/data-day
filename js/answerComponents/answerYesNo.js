@@ -1,76 +1,57 @@
 import React, { useState } from 'react';
-import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
-import SharedConstants from '../sharedConstants.js';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import DataManager from '../dataManager.tsx';
-import Theme from '../theme';
-import HeaderDate from '../headerDate.js';
+import Theme, { softShadow } from '../theme';
+import Icon from '../ui/icon';
+import ClearAnswer from './clearAnswer';
 
-class AnswerYesNo extends React.Component {
+const CHOICES = [
+  { value: 1, icon: 'check', label: 'yes' },
+  { value: 0, icon: 'close', label: 'no' },
+];
 
-    constructor(props) {
-        super();
-        this.question = props.question;
+const AnswerYesNo = ({ question, date, callback }) => {
+  const [answer, setAnswer] = useState(DataManager.getAnswerForQuestion(question.id, date) ?? null);
 
-        this.state = {answer: DataManager.getAnswerForQuestion(this.question.id, HeaderDate.getDate())};
-        // const forceUpdate = React.useReducer(() => ({}))[1]
+  const choose = (value) => {
+    DataManager.setData(question.id, date, value);
+    setAnswer(value);
+    callback();
+  };
 
-        // function dateChanged() {
-        //  forceUpdate();
-        // }
-
-        // HeaderDate.addChangeCallback("AnswerYesNo",dateChanged);
-
-        this.onPress = function(isYes) {
-            const lAnswer = isYes ? 1 : 0;
-            DataManager.setData(this.question.id, HeaderDate.getDate(), lAnswer);
-            this.setState({answer: lAnswer});
-            props.callback(true);
-        }
-
-        this.onPressRemoveData = function() {
-            DataManager.removeData(this.question.id, HeaderDate.getDate());
-            this.setState({answer: -1});
-            props.callback();
-        }
-
-        this.getStyle = function(isSelected) {
-            return isSelected ? styles.yesNoButtonsSelected : styles.yesNoButtons;
-        }
-    }
-    
-    render(){
-        const answer = DataManager.getAnswerForQuestion(this.question.id, HeaderDate.getDate());
-        return (
-            <View style={{margin: 50, flexDirection: "column", justifyContent: 'center'}}>
-                <View style={{margin: 50, flexDirection: "row", justifyContent: 'center'}}>
-                    <TouchableOpacity style={[SharedConstants.styles.BaseButtons, this.getStyle(answer == 1)]} onPress={()=>{this.onPress(true);}}>
-                        <Text style={[SharedConstants.styles.textButton, {color:Theme.ink}]}>YES</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={[SharedConstants.styles.BaseButtons, this.getStyle(answer == 0)]} onPress={()=>{this.onPress(false);}}>
-                        <Text style={[SharedConstants.styles.textButton, {color:Theme.ink}]}>NO</Text>
-                    </TouchableOpacity>
-                </View>
-                <TouchableOpacity style={{justifyContent: 'center', alignItems:'center', height:50, marginVertical:-20 }} onPress={()=>{this.onPressRemoveData();}}>
-                    <Text style={[SharedConstants.styles.textButton, {color:Theme.ink, textDecorationLine: 'underline'}]}>I DON'T KNOW</Text>
-                </TouchableOpacity>
-            </View>
-        );
-    }
-}
+  return (
+    <>
+      <View style={styles.choices}>
+        {CHOICES.map(({ value, icon, label }) => {
+          const isSelected = answer !== null && answer == value;
+          return (
+            <TouchableOpacity key={label} style={[styles.choice, isSelected && { backgroundColor: question.getColour() }]}
+              onPress={() => choose(value)} activeOpacity={0.7}
+              accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: isSelected }}>
+              <Icon name={icon} size={48} weight={1.3} colour={isSelected ? '#fff' : Theme.ink} />
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      <ClearAnswer question={question} date={date} visible={answer !== null} onClear={() => setAnswer(null)} />
+    </>
+  );
+};
 
 const styles = StyleSheet.create({
-    yesNoButtons: {
-        margin:20,
-        height: 70,
-        width: 130,
-    },
-
-    yesNoButtonsSelected: {
-        margin:20,
-        height:70,
-        backgroundColor: Theme.mint,
-        width:130
-    },
- });
+  choices: {
+    flexDirection: 'row',
+    gap: 24,
+  },
+  choice: {
+    width: 136,
+    height: 136,
+    borderRadius: 68,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Theme.card,
+    ...softShadow,
+  },
+});
 
 export default AnswerYesNo;

@@ -1,7 +1,10 @@
-import React, {useRef, useEffect} from "react";
-import { StyleSheet, View, Text, TextInput, TouchableOpacity, Alert, ScrollView, ActivityIndicator } from "react-native";
-import SharedConstants from '../sharedConstants.js';
-import Theme from '../theme';
+import React from "react";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import Theme, { softShadow } from '../theme';
+import { IconButton } from '../ui/buttons';
+import KeyboardSpace from '../ui/keyboardSpace';
+import Icon from '../ui/icon';
+import SkyBackground from '../Utils/skyBackground';
 import axios from 'axios';
 import DataManager from '../dataManager.tsx';
 import { jsonToCSV } from 'react-native-csv'
@@ -96,79 +99,94 @@ eventSource.addEventListener('message', (event) => {
   listenToAnswerStreaming();
 }
 
+const canSend = questionAI.trim().length > 0 && !isLoading;
+
 return (
-    <View style={styles.mainContainer}>
-      <Text style={{ fontFamily: "Montserrat-Regular", marginBottom: 10, color: Theme.ink }}>
-        Ask a question about your data to ChatGPT:
-      </Text>
-      <TextInput
-        style={styles.input}
-        onChangeText={setQuestionAI}
-        multiline={true}
-        maxLength={200}
-      />
-      <TouchableOpacity style={styles.buttonSend} onPress={askChatGpt}>
-        <Text style={{ color: Theme.ink }}>Send</Text>
-      </TouchableOpacity>
-      {isLoading ? (
-          <ActivityIndicator size="large" color={Theme.mauve} />
-      ) : (
-        <ScrollView>
-          <Text>
-          {GPTresponse.map((item, index) => (
-            <Text key={index} style={item.style}>{item.text}</Text>
-          ))}
-            </Text>
-          </ScrollView>
-      )}
-    </View>
+    <SkyBackground>
+      <KeyboardSpace style={styles.mainContainer}>
+        <ScrollView contentContainerStyle={styles.answer} keyboardShouldPersistTaps="handled">
+          {isLoading && <ActivityIndicator size="large" color={Theme.gold} />}
+          {!isLoading && !GPTresponse.length && <Icon name="spark" size={72} weight={0.8} colour={Theme.gold} />}
+          {!isLoading && GPTresponse.length > 0 && (
+            <View style={styles.answerCard}>
+              <Text style={styles.regular}>
+                {GPTresponse.map((item, index) => (
+                  <Text key={index} style={item.style}>{item.text}</Text>
+                ))}
+              </Text>
+            </View>
+          )}
+        </ScrollView>
+        <View style={styles.inputBar}>
+          <TextInput
+            style={styles.input}
+            onChangeText={setQuestionAI}
+            placeholder="Ask ChatGPT about your data"
+            placeholderTextColor={Theme.inkSoft}
+            selectionColor={Theme.gold}
+            multiline={true}
+            maxLength={200}
+          />
+          <IconButton name="send" label="send" solid={true} disabled={!canSend} onPress={askChatGpt} />
+        </View>
+      </KeyboardSpace>
+    </SkyBackground>
 );
 
 }
 
 const styles = StyleSheet.create({
-    input: {
-      height: 100,
-      width: "100%",
-      borderWidth: 1,
-      borderColor:"#888",
-      padding: 10,
-      textAlignVertical:'top',
-      borderWidth:0,
-      fontSize:17,
-      color: "#333",
-      backgroundColor: Theme.card,
-      borderRadius: 20,
-    fontFamily: "Montserrat-Regular",
-
-  },
-  
   mainContainer: {
     flex: 1,
-    backgroundColor: Theme.mist,
-    padding: 20,
-    fontFamily: "Montserrat-Regular",
-    alignItems: 'center',
+    padding: Theme.gutter,
   },
 
-  buttonSend: {
-    width: 100,
-    borderRadius: 20,
-    padding: 12,
-    backgroundColor: Theme.mint,
-    // flexDirection: "row",
-    margin: 20,
-    justifyContent: 'center',
+  answer: {
+    flexGrow: 1,
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  answerCard: {
+    alignSelf: 'stretch',
+    flexGrow: 1,
+    marginBottom: 16,
+    padding: 20,
+    borderRadius: Theme.radius,
+    backgroundColor: Theme.card,
+  },
+
+  inputBar: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    padding: 6,
+    borderRadius: 28,
+    backgroundColor: Theme.card,
+    ...softShadow,
+  },
+
+  input: {
+    flex: 1,
+    minHeight: Theme.touch,
+    maxHeight: 120,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 12,
+    fontFamily: Theme.fontMedium,
+    fontSize: 15,
+    lineHeight: 20,
+    color: Theme.ink,
   },
 
   bold: {
-    fontWeight: 'bold',
-    color:'#333'
+    fontFamily: Theme.fontBold,
   },
 
   regular: {
-    color:'#333'
+    fontFamily: Theme.font,
+    fontSize: 15,
+    lineHeight: 24,
+    color: Theme.ink,
   },
 });
 

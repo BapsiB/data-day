@@ -1,57 +1,53 @@
-import React, {useRef, useEffect} from "react";
-import { StyleSheet, View, Dimensions, ScrollView, Text, useWindowDimensions } from "react-native";
-import { TabView, SceneMap, TabBar } from 'react-native-tab-view';
-import DataVisualisationScreen from "./dataVisualisationScreen";
-import AIAnalyticScreen from "./AIAnalytics";
+import React, { useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { TabView, SceneMap } from 'react-native-tab-view';
 import Theme from '../theme';
+import { Segments } from '../ui/buttons';
+import AIAnalyticScreen from './AIAnalytics';
+import DataVisualisationScreen from './dataVisualisationScreen';
 
-const DataVisuRoute = () => (
-  <DataVisualisationScreen></DataVisualisationScreen>
-);
-
-const AIRoute = (props) => (
-  <AIAnalyticScreen></AIAnalyticScreen>
-);
+const ROUTES = [
+  { key: 'landscape', icon: 'mountain', label: 'Visualise' },
+  { key: 'ai', icon: 'spark', label: 'AI Analytics' },
+];
 
 const renderScene = SceneMap({
-  first: DataVisuRoute,
-  second: AIRoute,
+  landscape: DataVisualisationScreen,
+  ai: AIAnalyticScreen,
 });
 
-const getTabLabel = ({ route, focused }) => (
-  <Text style={{ color: Theme.ink, opacity: focused ? 1 : 0.75, fontFamily: Theme.fontBold }}>
-    {route.title}
-  </Text>
-);
-
-const getTabBar = props => (
-  <TabBar
-    {...props}
-    indicatorStyle={{ backgroundColor: Theme.gold }}
-    style={{ backgroundColor: Theme.sky, elevation: 0, shadowOpacity: 0 }}
-  />
-  )
-
-
 const DataAnalyticScreen = () => {
-  const layout = useWindowDimensions();
-
-  const [index, setIndex] = React.useState(0);
-  const [routes] = React.useState([
-    { key: 'first', title: 'Visualise' },
-    { key: 'second', title: 'AI Analytics' },
-  ]);
+  const { width } = useWindowDimensions();
+  const [index, setIndex] = useState(0);
 
   return (
     <TabView
-      navigationState={{ index, routes }}
+      style={styles.screen}
+      navigationState={{ index, routes: ROUTES }}
       renderScene={renderScene}
       onIndexChange={setIndex}
-      initialLayout={{ width: layout.width }}
-      renderTabBar={getTabBar}
-      commonOptions={{ label: getTabLabel }}
+      initialLayout={{ width }}
+      renderTabBar={() => (
+        <View style={styles.bar}>
+          <Segments options={ROUTES} selected={index} onChange={setIndex} style={styles.segments} />
+        </View>
+      )}
     />
   );
-}
+};
+
+const styles = StyleSheet.create({
+  screen: {
+    backgroundColor: Theme.sky,
+  },
+  bar: {
+    height: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segments: {
+    width: 176,
+  },
+});
 
 export default DataAnalyticScreen;

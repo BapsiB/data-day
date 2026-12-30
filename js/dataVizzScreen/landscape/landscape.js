@@ -39,7 +39,7 @@ export const Mountain = ({ id, points, base, ramp, stops, opacity = 1 }) => {
 };
 
 export const Label = ({ bold, size = 11, colour = Theme.inkSoft, children, ...props }) => (
-  <SvgText fontFamily={bold ? Theme.fontBold : Theme.font} fontWeight={bold ? '600' : '400'} fontSize={size} fill={colour} {...props}>
+  <SvgText fontFamily={bold ? Theme.fontBold : Theme.fontMedium} fontSize={size} fill={colour} {...props}>
     {children}
   </SvgText>
 );
@@ -51,14 +51,14 @@ export const GoldDot = ({ x, y, r = 2.6, colour = Theme.gold }) => (
 /* Small label floating over the landscape. It is kept inside of the picture. */
 export const Pill = ({ x, y, text, colour, width: sceneWidth }) => {
   const swatch = colour ? 16 : 0;
-  const width = Math.min(sceneWidth - 16, text.length * 6.6 + 24 + swatch);
+  const width = Math.min(sceneWidth - 16, text.length * 7 + 28 + swatch);
   const left = Math.max(8, Math.min(sceneWidth - width - 8, x - width / 2));
-  const top = Math.max(46, y - 24);
+  const top = Math.max(12, y - 28);
   return (
     <G>
-      <Rect x={left} y={top} width={width} height={22} rx={11} fill="#fff" fillOpacity={0.92} />
-      {colour && <Circle cx={left + 15} cy={top + 11} r={5.5} fill={colour} />}
-      <Label bold x={colour ? left + 27 : left + width / 2} y={top + 15} textAnchor={colour ? 'start' : 'middle'}>{text}</Label>
+      <Rect x={left} y={top} width={width} height={26} rx={13} fill={Theme.card} />
+      {colour && <Circle cx={left + 16} cy={top + 13} r={5} fill={colour} />}
+      <Label bold size={12} colour={Theme.ink} x={colour ? left + 28 : left + width / 2} y={top + 17.5} textAnchor={colour ? 'start' : 'middle'}>{text}</Label>
     </G>
   );
 };
@@ -68,7 +68,7 @@ export const Pill = ({ x, y, text, colour, width: sceneWidth }) => {
 * "behind" and "front" are drawn once, without a reflection.
 * onPick receives the {x, y} position of a tap, or of a finger sliding sideways.
 */
-const Landscape = ({ width, height, horizon, title, subtitle, behind, front, children, onPick, accessibilityLabel }) => {
+const Landscape = ({ width, height, horizon, behind, front, children, onPick, accessibilityLabel }) => {
   const appear = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -110,7 +110,7 @@ const Landscape = ({ width, height, horizon, title, subtitle, behind, front, chi
       <Animated.View style={{ opacity: appear }}>
         <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} pointerEvents="none">
           <Defs>
-            <VerticalGradient id="sky" colours={[Theme.sky, Theme.skyLow]} />
+            <VerticalGradient id="sky" colours={Theme.dusk} />
             <LinearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor="#dcc5c0" stopOpacity={0.35} />
               <Stop offset="0.75" stopColor={Theme.lake} stopOpacity={1} />
@@ -133,8 +133,6 @@ const Landscape = ({ width, height, horizon, title, subtitle, behind, front, chi
           {behind}
           {children}
           <Path d={`M0,${horizon}H${width}`} stroke={Theme.horizon} strokeWidth={1} />
-          {title && <Label bold size={14} colour={Theme.ink} x={20} y={31}>{title}</Label>}
-          {subtitle && <Label x={width - 20} y={31} textAnchor="end">{subtitle}</Label>}
           {front}
         </Svg>
       </Animated.View>
@@ -157,9 +155,9 @@ const Landscape = ({ width, height, horizon, title, subtitle, behind, front, chi
 
 const styles = StyleSheet.create({
   scene: {
-    borderRadius: 26,
+    borderRadius: Theme.radius,
     overflow: 'hidden',
-    backgroundColor: Theme.sky,
+    backgroundColor: Theme.dusk[0],
   },
 });
 

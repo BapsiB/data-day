@@ -1,5 +1,4 @@
 //import React from 'react';
-import { StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Theme, { questionColours } from './theme';
 
@@ -32,7 +31,7 @@ class SharedConstants {
 
         this.coloursPeachy = {
             colourBrightOne:"#c9b0bd", // pale mauve
-            colourBrightTwo:Theme.mint,
+            colourBrightTwo:"#c0ead7",
             colourDarker:Theme.ink,
         }
 
@@ -47,15 +46,6 @@ class SharedConstants {
         QUESTION_TYPE_COLOUR: 4,
         QUESTION_TYPE_COUNT: 5
        };
-
-       this.getDateString = function(date) {
-          const dateStr = date.toDateString();
-          const today = new Date();
-          if(dateStr === today.toDateString()) {
-              return dateStr + " (today)";
-          }
-          return dateStr;
-       }
 
        this.coloursSet = questionColours;
         
@@ -128,25 +118,6 @@ class SharedConstants {
                 break;
             }
         }
-
-        this.styles = StyleSheet.create({
-           BaseButtons: {
-            width: 200,
-            borderRadius: 20,
-            padding: 12,
-            elevation: 0,
-            backgroundColor: Theme.card,
-            flexDirection: "row",
-            margin: 20,
-            justifyContent: 'center',
-            alignItems: 'center',
-            },
-
-            textButton: {
-                color: Theme.ink,
-                fontFamily: 'Montserrat-Regular'
-            }
-       })
   }
 }
 

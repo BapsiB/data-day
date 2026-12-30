@@ -1,228 +1,81 @@
 import React, { useState } from 'react';
-import { Text, Image, TextInput, StyleSheet, View, TouchableOpacity, Dimensions } from 'react-native';
-import SharedConstants from '../sharedConstants.js';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import DataManager from '../dataManager.tsx';
 import Theme from '../theme';
-import QuestionType from './questionEditorType';
-import QuestionOptions from './questionEditorOptions';
-import QuestionColour from './questionEditorColour';
-import PopupWindow  from '../Utils/popupWindow';
+import { Button, IconButton } from '../ui/buttons';
+import KeyboardSpace from '../ui/keyboardSpace';
+import Dialog, { DialogActions } from '../ui/dialog';
+import { createDraft, isComplete, saveDraft } from './questionDraft';
+import QuestionForm from './questionForm';
 
-const QuestionEditor = (props) => {
-
-  // the question we want to edit. null if new.
-  let fromQuestion = null;
-  let lQuestionType = 0;
-  if(props.route.params) {
-    if(props.route.params.questionID !== undefined) {
-      fromQuestion = DataManager.getQuestionWithId(props.route.params.questionID);
-      if(fromQuestion) {
-        lQuestionType = fromQuestion.type;
-      }
-    }
-    else if(props.route.params.startType !== undefined) {
-      lQuestionType =props.route.params.startType;
-    }
-  }
-
-  const [questionText, onChangeQuestionText] = React.useState(fromQuestion ? fromQuestion.text : "");
-  const [questionType, onChangeQuestionType] = React.useState(lQuestionType);
-  const [options, onSetOptions] = React.useState(fromQuestion ? fromQuestion.options : {});
-  const [colour, onSetColour] = React.useState(fromQuestion && fromQuestion.getColour() ? fromQuestion.getColour() : getRandomColour());
-  const [modalVisible, setModalVisible] = useState(false);
+/*
+* Creates a question, or changes the one given by "questionID".
+*/
+const QuestionEditor = ({ navigation, route }) => {
+  const { questionID, startType } = route.params || {};
+  const question = questionID === undefined ? null : DataManager.getQuestionWithId(questionID);
+  const [draft, setDraft] = useState(() => createDraft(question, startType));
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // The question no longer exists (it has just been deleted). This has to come after the hooks.
-  if(props.route.params && props.route.params.questionID !== undefined && !fromQuestion) {
+  if (questionID !== undefined && !question) {
     return null;
   }
 
-function getRandomColour() {
-  const index = Math.floor(Math.random() * SharedConstants.coloursSet.length);
-  return SharedConstants.coloursSet[index]
-}
+  const save = () => {
+    saveDraft(draft, question);
+    navigation.navigate('Home', undefined, { pop: true });
+  };
 
-function onColourChange(newColour) {
-  onSetColour(newColour);
-}
-
-function onPressDelete() {
-  setModalVisible(true);
-}
-  
-function onPressReturn() {
-  props.navigation.goBack();
-}
-
-function requestClosePopup() {
-  setModalVisible(false);
-}
-
-const requestDelete = () => {
-  DataManager.deleteQuestion(fromQuestion.id);
-  setModalVisible(false);
-  props.navigation.goBack();
-}
-
-function onPressAddQuestion() {
-    let lOption;
-    switch(questionType) {
-        case SharedConstants.questionTypes.QUESTION_TYPE_YES_NO:
-            lOption = {};
-        break;
-        case SharedConstants.questionTypes.QUESTION_TYPE_NUMBER:
-            lOption = options.number;
-        break;
-        case SharedConstants.questionTypes.QUESTION_TYPE_INTENSITY:
-            lOption = options.intensity;
-        break;
-        case SharedConstants.questionTypes.QUESTION_TYPE_COLOUR:
-          lOption = {};
-        break;
-        case SharedConstants.questionTypes.QUESTION_TYPE_NOTE:
-          lOption = {};
-        break;
-    }
-    if(fromQuestion) {
-      DataManager.updateQuestion(fromQuestion.id, questionText, questionType, lOption, colour);
-    }
-    else {
-      DataManager.addQuestion(questionText, questionType, lOption, colour);
-    }
-    
-    props.navigation.navigate("Home", undefined, { pop: true });
-}
-
-const lDisableAddButton = questionText.length == 0;
+  const remove = () => {
+    setIsDeleting(false);
+    DataManager.deleteQuestion(question.id);
+    navigation.goBack();
+  };
 
   return (
-    <View style={{ flex: 1}}>
-      <View style={{ flex: 1, flexDirection: "column" }}>
-      {modalVisible && <PopupWindow 
-        textLayer1="Are you sure you want to archive this question?"
-        textLayer2="You cannot undo this."
-        answer1="DELETE"
-        answer2="CANCEL"
-        callbackAnswer1={requestDelete}
-        callbackAnswer2={requestClosePopup}
-        onRequestClose={requestClosePopup}/>}
-      <View style={{flex: 1}}>
-            <TextInput
-              numberOfLines={1} 
-              style={styles.input}
-              onChangeText={onChangeQuestionText}
-              value={questionText}
-              placeholder={getQuestionExample(questionType)}
-              placeholderTextColor={Theme.mauve}
-            />
-        </View>
-        <View style={{flex: 3}}>
-          <QuestionType enabled={!fromQuestion} style={styles.questionType} onChange={onChangeQuestionType} questionTypeId={questionType} />
-          <QuestionOptions style={{marginTop:20}} onChange={(options) => {onSetOptions(options);}} questionTypeId={questionType} initOptions={options}/>
-          <QuestionColour onChange={onColourChange} initColour={colour}/>
+    <KeyboardSpace style={styles.screen}>
+      <View style={styles.header}>
+        <IconButton name="close" label="back" onPress={() => navigation.goBack()} />
+        <View style={styles.actions}>
+          {question && <IconButton name="trash" label="delete the question" colour={Theme.danger} onPress={() => setIsDeleting(true)} />}
+          <IconButton name="check" label="save" solid={true} disabled={!isComplete(draft)} onPress={save} />
         </View>
       </View>
-        <View style={{height:50, bottom:10, alignItems: 'center', flexDirection:'row'}}>
-          <View width="50%" style={{alignItems: 'center'}}>
-          {fromQuestion && <TouchableOpacity disabled={lDisableAddButton} key="delete" style={[styles.addButtonStyle, { backgroundColor: Theme.danger}]} onPress={onPressDelete}>
-            <Text style={{ color: "white" }}>DELETE</Text>
-          </TouchableOpacity>}
-          {!fromQuestion && <TouchableOpacity style={[styles.addButtonStyle, { backgroundColor: Theme.card }]} onPress={onPressReturn}>
-            <Text style={{ color: Theme.ink }}>BACK</Text>
-          </TouchableOpacity>}
-        </View>
-        <View width="50%" style={{alignItems: 'center'}}>
-        <TouchableOpacity disabled={lDisableAddButton} style={[styles.addButtonStyle, {opacity: lDisableAddButton ? 0.3 : 1}]} onPress={()=>{onPressAddQuestion();}}>
-            <Text style={{color:Theme.ink}}>{fromQuestion ? "UPDATE" : "ADD"}</Text>
-        </TouchableOpacity>
-        </View>
-       </View>
-    </View>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <QuestionForm draft={draft} onChange={setDraft} lockType={!!question} />
+      </ScrollView>
+      {isDeleting && (
+        <Dialog icon="trash" danger={true} title="Delete this question?" message="This can't be undone." onClose={() => setIsDeleting(false)}>
+          <DialogActions>
+            <Button text="Cancel" kind="quiet" onPress={() => setIsDeleting(false)} />
+            <Button text="Delete" kind="danger" onPress={remove} />
+          </DialogActions>
+        </Dialog>
+      )}
+    </KeyboardSpace>
   );
-}
-
-function getQuestionExample(questionType) {
-    const lRandom = Math.floor(Math.random() * 3);
-    let lQuestions = [];
-    const lYesNoQuestions = [];
-    const lQuantityQuestions = [];
-    const lIntensityQuestions = [];
-    const lNotesQuestions = [];
-    lYesNoQuestions.push("did you remember your dream?");
-    lYesNoQuestions.push("did you drink alcohol?");
-    lYesNoQuestions.push("have you talked to a friend?");
-    lQuestions.push(lYesNoQuestions);
-    lQuantityQuestions.push("how many coffees today?");
-    lQuantityQuestions.push("how many hours was I outside?");
-    lQuantityQuestions.push("how many gram of sugar eaten?");
-    lQuestions.push(lQuantityQuestions);
-    lIntensityQuestions.push("how tense did you feel?");
-    lIntensityQuestions.push("how happy did you feel?");
-    lIntensityQuestions.push("how easy was it to sleep?");
-    lQuestions.push(lIntensityQuestions);
-    lNotesQuestions.push("choose a title for that note");
-    lNotesQuestions.push("choose a title for that note");
-    lNotesQuestions.push("choose a title for that note");
-    lQuestions.push(lNotesQuestions);
-    lNotesQuestions.push("what's the colour of the sky?");
-    lNotesQuestions.push("colour of my mood");
-    lNotesQuestions.push("what's the colour of the day?");
-    lQuestions.push(lNotesQuestions);
-    return "eg: " + lQuestions[questionType][lRandom];
-}
+};
 
 const styles = StyleSheet.create({
-    input: {
-    height:30,
-    marginTop: 50,
-    marginLeft: 12,
-    marginRight: 12,
-    borderWidth: 1,
-    padding: 0,
-    borderTopColor: "transparent",
-    borderLeftColor: "transparent",
-    borderRightColor: "transparent",
-    borderBottomColor: Theme.mauve,
-    fontSize: 20,
-    color: Theme.ink,
-    },
-
-    minMaxInput: {
-      marginTop: 5,
-      marginLeft: 50,
-      marginRight: 50,
-      textAlignVertical:'center',
-      textAlign:'center',
-      bottom:0
+  screen: {
+    flex: 1,
   },
-
-    addButtonStyle: {
-        height:50,
-        width:130,
-        color:Theme.ink,
-        alignItems: 'center',
-        backgroundColor:Theme.card,
-        borderRadius:20,
-        textAlignVertical:'center',
-        textAlign:'center',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-
-    textTopMinMax: {
-        color: Theme.ink,
-        fontWeight:'normal',
-        fontSize:20,
-        textAlignVertical:'center',
-        textAlign:'center',
-    },
-
-    questionType: {
-      margin: 12,
-      borderWidth: 1,
-      padding: 10,
-      bottom:0,
-      flex: 2,
-    },
+  header: {
+    height: 56,
+    paddingLeft: Theme.gutter - 8,
+    paddingRight: Theme.gutter,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  content: {
+    paddingBottom: 32,
+  },
 });
 
 export default QuestionEditor;

@@ -5,9 +5,9 @@ import Landscape, { GoldDot, Label, Mountain } from './landscape/landscape';
 import { peakPoints, quantityBins } from './landscape/geometry';
 import { getAnswerLabel, getLimits, getPoints, isIntensityQuestion, isYesNoQuestion, shorten } from './landscape/questionValues';
 
-const HEIGHT = 240;
-const HORIZON = 186;
-const TOP = 74;
+const HEIGHT = 216;
+const HORIZON = 164;
+const TOP = 52;
 
 // The levels used by SharedConstants.getAnswerText, each with a value which belongs to it.
 const INTENSITY_LEVELS = [{ below: 15, value: 0 }, { below: 30, value: 20 }, { below: 70, value: 50 }, { below: 85, value: 75 }, { below: Infinity, value: 100 }];
@@ -71,10 +71,8 @@ const RepartitionGraph = ({ data, question, width }) => {
   return (
     <Landscape
       width={width} height={HEIGHT} horizon={HORIZON}
-      title="how often"
-      subtitle={bins[selected].name && `${bins[selected].name}: ${percent(bins[selected].share)}`}
       onPick={labelAll ? undefined : pick}
-      accessibilityLabel={'how often: ' + bins.map((b) => `${b.name || b.label} ${percent(b.share)}`).join(', ')}
+      accessibilityLabel={'how often: ' + bins.map((b) => `${b.label} ${percent(b.share)}`).join(', ')}
       front={bins.map((b, i) => (
         <G key={i}>
           <Label x={getX(i)} y={HORIZON + 26} textAnchor="middle" bold={!labelAll && i === selected}>

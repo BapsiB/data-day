@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Path, Rect, G, Defs } from 'react-native-svg';
 import DataManager from '../dataManager.tsx';
-import Theme, { mountainRamp } from '../theme';
+import Theme, { mixColours, mountainRamp } from '../theme';
+import { IconButton, Segments } from '../ui/buttons';
 import CompareQuestions from './compareQuestions';
 import Landscape, { GoldDot, Label, Mountain, Pill, VerticalGradient } from './landscape/landscape';
 import { axisTicks, curvePath, dotsPath, formatDay, hairlinesPath, ridgeOutline, ridges, rollingAverage } from './landscape/geometry';
@@ -10,17 +11,17 @@ import {
   getAnswerLabel, getLimits, getPoints, isColourQuestion, isIntensityQuestion, isYesNoQuestion, shorten,
 } from './landscape/questionValues';
 
-const HEIGHT = 300;
+const HEIGHT = 292;
 const HORIZON = 232;
-const TOP = 66;
+const TOP = 56;
 const AVERAGE_DAYS = 7;
 const MIN_DAYS = 7; // a shorter history would give a very stretched mountain.
 
 const PERIODS = [
-  { label: 'month', days: 30 },
-  { label: '3 months', days: 90 },
-  { label: 'year', days: 365 },
-  { label: 'all', days: null },
+  { label: '1M', name: 'month', days: 30 },
+  { label: '3M', name: '3 months', days: 90 },
+  { label: '1Y', name: 'year', days: 365 },
+  { label: '∞', name: 'all', days: null },
 ];
 
 /*
@@ -42,8 +43,7 @@ const SingleQuestionTimeGraph = ({ data, question, width }) => {
 
   if (!points.length) {
     return (
-      <Landscape width={width} height={HEIGHT} horizon={HORIZON} title="over time"
-        front={<Label size={13} x={width / 2} y={HORIZON - 70} textAnchor="middle">no answers yet</Label>} />
+      <Landscape width={width} height={HEIGHT} horizon={HORIZON} accessibilityLabel="no answers yet" />
     );
   }
 
@@ -55,9 +55,12 @@ const SingleQuestionTimeGraph = ({ data, question, width }) => {
   const canGoBack = days !== null && from > firstDay;
 
   const { min, max } = getLimits(question, points);
-  const ticks = getTicks();
-  const left = Math.max(30, 14 + Math.max(...ticks.map((t) => t.label.length)) * 6.4);
-  const right = width - 14;
+  const ticks = getTicks(question, { min, max });
+  const left = getAxisWidth(ticks);
+  // Each question keeps its own scale: the compared one gets its axis on the right.
+  const comparedLimits = comparedPoints.length ? getLimits(compared, comparedPoints) : null;
+  const comparedTicks = comparedLimits ? getTicks(compared, comparedLimits) : [];
+  const right = width - (comparedTicks.length ? getAxisWidth(comparedTicks) : 16);
   const getX = (day) => left + (day - from) * (right - left) / (to - from);
   const getY = (value, limits = { min, max }) => HORIZON - (value - limits.min) / (limits.max - limits.min) * (HORIZON - TOP);
 
@@ -65,8 +68,10 @@ const SingleQuestionTimeGraph = ({ data, question, width }) => {
   const ranges = ridges(rollingAverage(points, from, to, AVERAGE_DAYS));
   const positions = visible.map((p) => [getX(p.day), getY(p.value)]);
   const dotRadius = Math.max(1, Math.min(2.6, (right - left) / (to - from + 1) * 0.42));
-  const selectedPoint = visible.find((p) => p.day === selected);
+  // The last answer is selected at first: it shows that the days can be.
+  const selectedPoint = visible.find((p) => p.day === selected) || visible[visible.length - 1];
   const ramp = mountainRamp(question.getColour());
+  const getAxisColour = (colours) => compared ? mixColours(colours[1], Theme.ink, 0.45) : Theme.inkSoft;
 
   function getCaption() {
     if (isColour) {
@@ -75,15 +80,15 @@ const SingleQuestionTimeGraph = ({ data, question, width }) => {
     return (isYesNoQuestion(question) ? 'mountain: share of yes over 7 days' : 'mountain: 7-day average') + ' · dots: answers';
   }
 
-  function getTicks() {
-    if (isColour) {
+  function getTicks(ofQuestion, limits) {
+    if (isColourQuestion(ofQuestion)) {
       return [{ value: 0, label: 'dark' }, { value: 1, label: 'light' }];
     }
-    if (isYesNoQuestion(question)) {
+    if (isYesNoQuestion(ofQuestion)) {
       return [{ value: 0, label: 'no' }, { value: 1, label: 'yes' }];
     }
-    const values = isIntensityQuestion(question) ? [min, (min + max) / 2, max] : axisTicks(min, max);
-    return values.map((value) => ({ value, label: shorten(getAnswerLabel(question, value), 9) }));
+    const values = isIntensityQuestion(ofQuestion) ? [limits.min, (limits.min + limits.max) / 2, limits.max] : axisTicks(limits.min, limits.max);
+    return values.map((value) => ({ value, label: shorten(getAnswerLabel(ofQuestion, value), 9) }));
   }
 
   /* Colours of the days along a mountain, always taken from real answers. */
@@ -122,12 +127,11 @@ const SingleQuestionTimeGraph = ({ data, question, width }) => {
   }
 
   function getComparedRidges() {
-    if (!comparedPoints.length) {
+    if (!comparedLimits) {
       return [];
     }
-    const limits = getLimits(compared, comparedPoints);
     return ridges(rollingAverage(comparedPoints, from, to, AVERAGE_DAYS))
-      .map((range) => ridgeOutline(range, getX, (value) => getY(value, limits), HORIZON));
+      .map((range) => ridgeOutline(range, getX, (value) => getY(value, comparedLimits), HORIZON));
   }
 
   const comparedRidges = getComparedRidges();
@@ -140,25 +144,23 @@ const SingleQuestionTimeGraph = ({ data, question, width }) => {
   return (
     <View>
       <View style={styles.periods}>
-        {PERIODS.map((p, i) => (
-          <TouchableOpacity key={p.label} onPress={() => changePeriod(i)} style={[styles.chip, i === period && styles.chipSelected]}
-            accessibilityRole="button" accessibilityState={{ selected: i === period }}>
-            <Text style={[styles.chipText, i === period && styles.chipTextSelected]}>{p.label}</Text>
-          </TouchableOpacity>
-        ))}
+        <IconButton name="left" label="earlier" disabled={!canGoBack} onPress={() => turnPage(1)} />
+        <Segments options={PERIODS} selected={period} onChange={changePeriod} style={styles.segments} />
+        <IconButton name="right" label="later" disabled={pagesBack === 0} onPress={() => turnPage(-1)} />
       </View>
       <Landscape
         width={width} height={HEIGHT} horizon={HORIZON}
-        title="over time"
-        subtitle={selectedPoint ? null : 'tap a day'}
         onPick={pick}
-        accessibilityLabel={`${question.text} from ${formatDay(from, true)} to ${formatDay(to, true)}, ${visible.length} ${visible.length === 1 ? 'answer' : 'answers'}`}
+        accessibilityLabel={`${question.text} from ${formatDay(from, true)} to ${formatDay(to, true)}, ${visible.length} ${visible.length === 1 ? 'answer' : 'answers'}. ${getCaption()}`}
         behind={ticks.map((t) => (
           <G key={t.value}>
-            <Path d={`M${left - 4},${getY(t.value)}H${width}`} stroke="#fff" strokeOpacity={0.4} strokeWidth={0.8} />
-            <Label x={left - 9} y={getY(t.value) + (t.value === min ? -3 : 4)} textAnchor="end">{t.label}</Label>
+            <Path d={`M${left - 4},${getY(t.value)}H${right + 4}`} stroke="#fff" strokeOpacity={0.4} strokeWidth={0.8} />
+            <Label x={left - 9} y={getY(t.value) + (t.value === min ? -3 : 4)} textAnchor="end" colour={getAxisColour(ramp)}>{t.label}</Label>
           </G>
-        ))}
+        )).concat(comparedTicks.map((t) => (
+          <Label key={'compared' + t.value} x={right + 9} colour={getAxisColour(comparedRamp)}
+            y={getY(t.value, comparedLimits) + (t.value === comparedLimits.min ? -3 : 4)}>{t.label}</Label>
+        )))}
         front={
           <G>
             {comparedRidges.map((range, i) => (
@@ -190,72 +192,32 @@ const SingleQuestionTimeGraph = ({ data, question, width }) => {
         {selectedPoint && (
           <G>
             <Defs><VerticalGradient id="beam" colours={Theme.beam} opacities={[1, 0.75]} /></Defs>
-            <Rect x={getX(selectedPoint.day) - 2.5} y={getY(selectedPoint.value)} width={5}
-              height={Math.max(0.1, HORIZON - getY(selectedPoint.value))} rx={2} fill="url(#beam)" />
+            <Rect x={getX(selectedPoint.day) - 1.5} y={getY(selectedPoint.value)} width={3}
+              height={Math.max(0.1, HORIZON - getY(selectedPoint.value))} rx={1.5} fill="url(#beam)" />
             <GoldDot x={getX(selectedPoint.day)} y={getY(selectedPoint.value)} r={4} colour={Theme.night} />
           </G>
         )}
       </Landscape>
-      <View style={styles.pager}>
-        <Pager text="‹ earlier" enabled={canGoBack} onPress={() => turnPage(1)} />
-        <Text style={styles.caption}>
-          {getCaption()}
-        </Text>
-        <Pager text="later ›" enabled={pagesBack > 0} onPress={() => turnPage(-1)} />
-      </View>
       <CompareQuestions excludeQuestionId={question.id} selectedId={comparedId} onChange={setComparedId} />
     </View>
   );
 };
 
-const Pager = ({ text, enabled, onPress }) => (
-  <TouchableOpacity onPress={onPress} disabled={!enabled} style={{ opacity: enabled ? 1 : 0 }} hitSlop={10} accessibilityRole="button">
-    <Text style={styles.pagerText}>{text}</Text>
-  </TouchableOpacity>
-);
+/* Space for the labels of a vertical axis. */
+function getAxisWidth(ticks) {
+  return Math.max(32, 20 + Math.max(...ticks.map((t) => t.label.length)) * 6.6);
+}
 
 const styles = StyleSheet.create({
   periods: {
-    flexDirection: 'row',
-    justifyContent: 'center',
+    marginHorizontal: -12,
     marginBottom: 12,
-  },
-  chip: {
-    paddingHorizontal: 13,
-    paddingVertical: 7,
-    borderRadius: 16,
-    marginHorizontal: 3,
-  },
-  chipSelected: {
-    backgroundColor: Theme.sky,
-  },
-  chipText: {
-    fontFamily: Theme.font,
-    fontSize: 13,
-    color: Theme.inkSoft,
-  },
-  chipTextSelected: {
-    fontFamily: Theme.fontBold,
-    color: Theme.ink,
-  },
-  pager: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 8,
-    marginHorizontal: 8,
   },
-  pagerText: {
-    fontFamily: Theme.fontBold,
-    fontSize: 12,
-    color: Theme.mauve,
-  },
-  caption: {
+  segments: {
     flex: 1,
-    textAlign: 'center',
-    fontFamily: Theme.font,
-    fontSize: 11,
-    color: Theme.inkSoft,
+    marginHorizontal: 4,
   },
 });
 

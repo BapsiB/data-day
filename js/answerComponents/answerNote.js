@@ -1,108 +1,64 @@
-import React, { useEffect, useState } from 'react';
-import { TextInput, Text, View, StyleSheet, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
-import SharedConstants from '../sharedConstants.js';
-import Theme from '../theme';
+import React, { useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
 import DataManager from '../dataManager.tsx';
+import Theme, { softShadow } from '../theme';
+import ProgressRing from '../ui/progressRing';
+
+const MAX_LENGTH = 500;
 
 /*
-* Component showing the slider for both numbered and intensity type of questions.
+* A page to write on. Each change is saved. The ring closes as the page fills up.
 */
-const AnswerNote = (props) => {
+const AnswerNote = ({ question, date }) => {
+  const [text, setText] = useState(DataManager.getAnswerForQuestion(question.id, date) || '');
 
-  const date = props.date;
-  const question = props.question;
-  const navigation = props.navigation;
-  const maxChar = 500;
-
-  let lAnswerForQuestion = DataManager.getAnswerForQuestion(question.id, date);
-  if (lAnswerForQuestion === undefined || !lAnswerForQuestion) {
-    lAnswerForQuestion = "";
-  }
-
-  const [answer, setAnswer] = React.useState(lAnswerForQuestion);
-
-  function onSetValue(aValue) {
-    setAnswer(aValue);
-  }
-
-  function onSaveValue() {
-    DataManager.setData(question.id, date, answer);
-    props.callback();
-  }
-
-  function onReturn() {
-    onSaveValue();
-    props.navigation.goBack();
-  }
-  
-  function getEmptyLines() {
-    let string = "";
-    for (let j = 0; j < 30; j++) {
-      for (let i = 0; i < 128; i++) {
-        string += " ";
-      }
-      string += "\n";
-    }
-    return string;
+  function change(newText) {
+    setText(newText);
+    DataManager.setData(question.id, date, newText);
   }
 
   return (
-    <SafeAreaView>
-        <View style={[styles.inputContainer, {backgroundColor:Theme.card}]}>
-        <Text style={[styles.input,  {textDecorationLine: 'underline', color: Theme.line,}]}>{getEmptyLines()}</Text>
-        <TextInput
-            style={[styles.input, {}]}
-            onChangeText={onSetValue}
-            onEndEditing={onSaveValue}
-            onSubmitEditing={onSaveValue}
-            defaultValue={lAnswerForQuestion}
-            multiline={true}
-            maxLength={maxChar}
-        />
-        </View>
-        <Text style={styles.letterCounter}>{answer.length}/{maxChar}</Text>
-        <View style={{width:"100%", justifyContent: 'center', alignItems: 'center'}}>
-        <TouchableOpacity style={[SharedConstants.styles.BaseButtons, {}]} onPress={onReturn}>
-              <Text style={{color:Theme.ink}}>SAVE</Text>
-          </TouchableOpacity>
-          </View>
-    </SafeAreaView>
-    );
-}
+    <View style={styles.page}>
+      <TextInput
+        style={styles.input}
+        onChangeText={change}
+        value={text}
+        multiline={true}
+        autoFocus={!text}
+        maxLength={MAX_LENGTH}
+        selectionColor={question.getColour()}
+        accessibilityLabel={question.text}
+      />
+      <View style={styles.counter} accessible={true} accessibilityLabel={`${text.length} of ${MAX_LENGTH} characters`}>
+        <ProgressRing size={20} weight={2.5} ratio={text.length / MAX_LENGTH} colour={question.getColour()} />
+      </View>
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
-    input: {
-      position:"absolute",
-      height: "100%",
-      width: "100%",
-      borderWidth: 1,
-      padding: 10,
-      textAlignVertical:'top',
-      borderWidth:0,
-      fontSize:17,
-      color:Theme.ink
-    },
-
-    inputContainer: {
-        height: "75%",
-        // margin: 12,
-        borderRadius:20,
-        shadowColor: "#000",
-        shadowOffset: {
-          width: 0,
-          height: 2,
-        },
-        shadowOpacity: 0.23,
-        shadowRadius: 2.62,
-        elevation: 4,
-    },
-
-    letterCounter: {
-        marginHorizontal: 12,
-        textAlign:"right"
-      },
-  });
+  page: {
+    alignSelf: 'stretch',
+    height: 280,
+    marginHorizontal: Theme.gutter,
+    borderRadius: Theme.radius,
+    backgroundColor: Theme.card,
+    ...softShadow,
+  },
+  input: {
+    flex: 1,
+    padding: 20,
+    paddingTop: 20,
+    textAlignVertical: 'top',
+    fontFamily: Theme.font,
+    fontSize: 16,
+    lineHeight: 26,
+    color: Theme.ink,
+  },
+  counter: {
+    alignSelf: 'flex-end',
+    padding: 16,
+  },
+});
 
 export default AnswerNote;

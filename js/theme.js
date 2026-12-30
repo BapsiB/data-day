@@ -2,30 +2,44 @@
 * Colours taken from the welcome artwork (resources/splash.jpg): a dusty pink sky, a pale lake and layered mountains.
 */
 export const Theme = {
-  sky: '#e7c9be',
-  skyLow: '#e5cbc3',
-  lake: '#c7cfd1',
-  mist: '#f4ece8', // page behind the landscapes.
-  horizon: '#f6edf2',
+  sky: '#f1ded5', // top of every screen, and behind the status bar.
+  mist: '#faf4f0', // the rest of the screen.
+  card: '#fffdfb',
+  line: '#e6d5cd',
 
-  card: '#fffaf8',
-  cardQuiet: '#f6e8e2',
-  bar: '#dde3e4', // bottom tab bar.
-  line: '#d9c3bc',
+  // only inside of the landscapes.
+  dusk: ['#efdad0', '#e8cabf'],
+  lake: '#cdd4d4',
+  horizon: '#fbf3f1',
+  beam: ['#fffdfb', '#fdf3ea'],
 
-  ink: '#4b4650',
-  inkSoft: '#5d5560',
-  mauve: '#7e657d',
-  gold: '#d69b41',
+  ink: '#413b47',
+  inkSoft: '#736978',
+  inkFaint: '#8d8190', // icons only: too light for a text.
+  gold: '#d69b41', // something has been answered.
   goldEdge: '#f6e3c8',
   night: '#191e3c',
-  mint: '#c0ead7',
-  danger: '#b9525a',
-
-  beam: ['#c2d2ee', '#dfe5f3'],
+  danger: '#b04a52',
 
   font: 'Montserrat-Regular',
+  fontLight: 'Montserrat-Light',
+  fontMedium: 'Montserrat-Medium',
   fontBold: 'Montserrat-SemiBold',
+
+  // All the distances are multiples of 4.
+  gutter: 20, // between the content and the sides of the screen.
+  gap: 12, // between two cards.
+  radius: 24,
+  touch: 44, // smallest side of something to tap.
+};
+
+/* The one shadow of the app: a card floating slightly over the page. */
+export const softShadow = {
+  shadowColor: '#7a5a50',
+  shadowOffset: { width: 0, height: 6 },
+  shadowOpacity: 0.08,
+  shadowRadius: 16,
+  elevation: 2,
 };
 
 /*

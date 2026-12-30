@@ -1,117 +1,105 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useMemo } from 'react';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { CalendarList, DateData } from 'react-native-calendars';
 import DataManager from '../dataManager';
+import HeaderDate from '../headerDate';
 import Theme from '../theme';
+import { isoDay } from '../Utils/dates';
 
-interface CalendarComponentProps {
-    headerDate: {
-        getDate: () => Date;
-        setDate: (date: Date) => void;
-        addChangeCallback: (id: string, callback: () => void) => void;
-    };
-}
+type CalendarSheetProps = {
+    onClose: () => void;
+};
 
 type MarkedDates = {
     [date: string]: {
         marked?: boolean;
         dotColor?: string;
         selected?: boolean;
-        selectedColor?: string;
-        disabled?: boolean;
-        disableTouchEvent?: boolean;
     }
 }
 
-const CalendarComponent: React.FC<CalendarComponentProps> = ({ headerDate }) => {
-    const [currentMonth, setCurrentMonth] = useState(headerDate.getDate());
-    const [selectedDate, setSelectedDate] = useState<string | null>(null);
-    const [filledDates, setFilledDates] = useState<Record<string, boolean>>({});
+const calendarTheme = {
+    calendarBackground: 'transparent',
+    textDayFontFamily: Theme.fontMedium,
+    textMonthFontFamily: Theme.fontBold,
+    textDayHeaderFontFamily: Theme.fontMedium,
+    // Without these the calendar asks for thin letters.
+    textDayFontWeight: '500' as const,
+    textMonthFontWeight: '600' as const,
+    textDayHeaderFontWeight: '500' as const,
+    textDayFontSize: 15,
+    textMonthFontSize: 17,
+    textDayHeaderFontSize: 12,
+    monthTextColor: Theme.ink,
+    dayTextColor: Theme.ink,
+    textSectionTitleColor: Theme.inkSoft,
+    todayTextColor: Theme.gold,
+    selectedDayBackgroundColor: Theme.ink,
+    selectedDayTextColor: '#ffffff',
+    dotColor: Theme.gold,
+    selectedDotColor: Theme.gold,
+};
 
-    useEffect(() => {
-        const dates = DataManager.getFilledDates();
-        setFilledDates(Object.fromEntries(
-            Object.entries(dates).map(([date, { filled }]) => [date, filled])
-        ));
-    }, []);
+/*
+* The calendar, sliding over the bottom of the screen. The days with answers have a dot.
+*/
+const CalendarSheet: React.FC<CalendarSheetProps> = ({ onClose }) => {
+    const selected = isoDay(HeaderDate.getDate());
 
     const markedDates = useMemo(() => {
         const marked: MarkedDates = {};
-        Object.entries(filledDates).forEach(([date, filled]) => {
-            if (filled) {
-                marked[date] = { marked: true, dotColor: Theme.gold };
-            }
+        Object.keys(DataManager.getFilledDates()).forEach((date) => {
+            marked[date] = { marked: true, dotColor: Theme.gold };
         });
-        if (selectedDate) {
-            marked[selectedDate] = {
-                ...marked[selectedDate],
-                selected: true,
-                selectedColor: Theme.mint
-            };
-        }
+        marked[selected] = { ...marked[selected], selected: true };
         return marked;
-    }, [filledDates, selectedDate]);
+    }, [selected]);
 
-    const dateChange = useCallback(() => {
-        const date = headerDate.getDate();
-        const str = date.toISOString().split('T')[0];
-        setSelectedDate(str);
-        setCurrentMonth(date);
-    }, [headerDate]);
-
-    useEffect(() => {
-        headerDate.addChangeCallback("CalendarComponent", dateChange);
-        return () => {
-            headerDate.addChangeCallback("CalendarComponent", () => { });
-        };
-    }, [headerDate, dateChange]);
-
-    const handleDayPress = useCallback((day: DateData) => {
-        setSelectedDate(day.dateString);
-        headerDate.setDate(new Date(day.dateString));
-    }, [headerDate]);
-
-    const calendarTheme = useMemo(() => ({
-        calendarBackground: Theme.mist,
-        textDayFontFamily: Theme.font,
-        textMonthFontFamily: Theme.fontBold,
-        textDayHeaderFontFamily: Theme.font,
-        monthTextColor: Theme.ink,
-        dayTextColor: Theme.ink,
-        textSectionTitleColor: Theme.mauve,
-        todayTextColor: '#c4513a',
-        selectedDayBackgroundColor: Theme.mint,
-        selectedDayTextColor: Theme.ink,
-        dotColor: Theme.gold,
-        selectedDotColor: Theme.gold,
-    }), []);
+    const pickDay = ({ year, month, day }: DateData) => {
+        HeaderDate.setDate(new Date(year, month - 1, day));
+        onClose();
+    };
 
     return (
-        <View style={styles.container}>
-            <CalendarList
-                current={currentMonth.toISOString()}
-                onVisibleMonthsChange={(months) => {
-                    if (months.length > 0) {
-                        setCurrentMonth(new Date(months[0].dateString));
-                    }
-                }}
-                theme={calendarTheme}
-                markedDates={markedDates}
-                onDayPress={handleDayPress}
-                pastScrollRange={50}
-                futureScrollRange={50}
-                scrollEnabled={true}
-                showScrollIndicator={true}
-            />
-        </View>
+        <Modal animationType="slide" transparent={true} onRequestClose={onClose} statusBarTranslucent={true}>
+            <Pressable style={styles.outside} onPress={onClose} accessibilityLabel="close the calendar" />
+            <View style={styles.sheet} accessibilityViewIsModal={true}>
+                <View style={styles.handle} />
+                <CalendarList
+                    current={selected}
+                    theme={calendarTheme}
+                    markedDates={markedDates}
+                    onDayPress={pickDay}
+                    firstDay={1}
+                    pastScrollRange={50}
+                    futureScrollRange={50}
+                    showScrollIndicator={false}
+                />
+            </View>
+        </Modal>
     );
 };
 
 const styles = StyleSheet.create({
-    container: {
+    outside: {
         flex: 1,
-        backgroundColor: Theme.mist,
+    },
+    sheet: {
+        height: '68%',
+        borderTopLeftRadius: 32,
+        borderTopRightRadius: 32,
+        backgroundColor: Theme.card,
+        overflow: 'hidden',
+        boxShadow: '0 -8px 32px rgba(122, 90, 80, 0.18)',
+    },
+    handle: {
+        alignSelf: 'center',
+        width: 36,
+        height: 4,
+        borderRadius: 2,
+        marginVertical: 12,
+        backgroundColor: Theme.line,
     },
 });
 
-export default React.memo(CalendarComponent);
+export default CalendarSheet;

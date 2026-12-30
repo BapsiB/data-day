@@ -1,5 +1,5 @@
 import {
-  axisTicks, curvePath, dayNumber, formatDay, quantityBins, ridgeOutline, ridges, rollingAverage, toPoints,
+  axisTicks, curvePath, dayNumber, formatDay, quantityBins, ridgeOutline, ridges, rollingAverage, toPoints, withFoothills,
 } from '../js/dataVizzScreen/landscape/geometry';
 import { modernColour, mountainRamp, questionColours } from '../js/theme';
 
@@ -41,6 +41,16 @@ describe('landscape geometry', () => {
     const outline = ridgeOutline([{ day: 3, value: 5 }], (day) => day * 10, (value) => 100 - value, 100);
     expect(Math.min(...outline.map(([, y]) => y))).toBe(95);
     expect(outline.find(([, y]) => y === 95)[0]).toBe(30);
+  });
+
+  it('slopes down to the ground only where a ridge starts or stops halfway', () => {
+    const range = [{ day: 5 }, { day: 9 }];
+    const outline = [[50, 40], [90, 20]];
+    const late = withFoothills(outline, range, 0, 9, 100, 10);
+    expect(late[0]).toEqual([40, 100]);
+    expect(late[late.length - 1]).toEqual([90, 20]);
+    expect(late.every(([x], i) => i === 0 || x > late[i - 1][0])).toBe(true);
+    expect(withFoothills(outline, range, 5, 9, 100, 10)).toEqual(outline);
   });
 
   it('draws a curve without invalid numbers', () => {

@@ -14,6 +14,7 @@ import Utils from './js/utils.js'
 import DataManager from './js/dataManager'
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import Theme from './js/theme';
+import Icon from './js/ui/icon';
 import { skyLayout } from './js/Utils/skyBackground';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { navigationRef } from './js/Utils/NavigationService';
@@ -33,9 +34,16 @@ const Tab = createBottomTabNavigator();
 
 const navigationTheme = {
   ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: Theme.sky, card: Theme.sky, text: Theme.ink, border: Theme.line, primary: Theme.mauve },
+  colors: { ...DefaultTheme.colors, background: Theme.sky, card: Theme.sky, text: Theme.ink, border: Theme.line, primary: Theme.ink },
 };
-const headerOptions = { headerShown: true, headerShadowVisible: false, headerTitleStyle: { fontFamily: Theme.fontBold } };
+const headerOptions = {
+  headerShown: true,
+  headerShadowVisible: false,
+  headerBackButtonDisplayMode: 'minimal',
+  headerTitleAlign: 'center',
+  headerTintColor: Theme.ink,
+  headerTitleStyle: { fontFamily: Theme.fontBold, fontSize: 17 },
+};
 
 function JournalStackScreen() {
   return (
@@ -98,9 +106,6 @@ const MyStack = () => {
     DataManager.addQuestionsListener("MyStack", updateQuestions);
   }, []);
 
-  const colourFocused = Theme.ink;
-  const colourIdle = "#9a8f9c";
-
   return (
     <SafeAreaProvider>
     <StatusBar barStyle="dark-content" />
@@ -109,58 +114,12 @@ const MyStack = () => {
     {questionLoaded &&
     <SafeContent>
     <NavigationContainer ref={navigationRef} theme={navigationTheme}>
-          <Tab.Navigator screenOptions={{ headerShown: false, tabBarStyle: styles.tabBar }} initialRouteName="Journal">
-            <Tab.Screen
-              name="Analyse"
-              component={AnalyseStackScreen}
-              options={{
-                tabBarIcon: ({ focused, color, size }) => (
-                  <Image
-                    source={focused ? require('./resources/analyticsFocused.png') : require('./resources/analytics.png')}
-                    style={{ width: size * 1.3, height: size * 1.3, elevation:focused ? 1 : 0, tintColor: focused ? colourFocused : colourIdle}}
-                  />
-                ),
-                tabBarLabel: () => null,
-              }}
-
-            />
-            <Tab.Screen
-              name="Journal"
-              component={JournalStackScreen}
-              options={{
-                tabBarIcon: ({ focused, color, size }) => (
-                  <Image
-
-                    source={focused ? require('./resources/notesbuttonFocused.png') : require('./resources/notesbutton.png')}
-                    style={{ width: size * 1.3, height: size * 1.3, elevation:focused ? 1 : 0, tintColor: focused ? colourFocused : colourIdle}}
-                  />
-                ),
-                tabBarLabel: () => null,
-              }}
-            />
-            {/* <Tab.Screen name="Manage" component={ManageStackScreen}
-              options={{
-                tabBarIcon: ({ focused, color, size }) => (
-                  <Image
-                    source={focused ? require('./resources/editQuestionsFocused.png') : require('./resources/editQuestions.png')}
-                    style={{ width: size * 1.3, height: size * 1.3, elevation:focused ? 1 : 0, tintColor:focused ? colourFocused : colourIdle}}
-                  />
-                 ),
-                 tabBarLabel: () => null,
-              }} /> */}
-            <Tab.Screen name="SettingsTab" component={SettingsStackScreen}
-              options={{
-                tabBarIcon: ({ focused, color, size }) => (
-                  <Image
-                    source={focused ? require('./resources/settingsFocused.png') : require('./resources/settings.png')}
-                    style={{ width: size * 1.3, height: size * 1.3, elevation:focused ? 1 : 0, tintColor:focused ? colourFocused : colourIdle}}
-                  />
-                 ),
-                 tabBarLabel: () => null,
-              }}/>
-
-
-        </Tab.Navigator>
+          <Tab.Navigator screenOptions={{ headerShown: false, tabBarShowLabel: false, tabBarStyle: styles.tabBar, tabBarItemStyle: styles.tabItem }} initialRouteName="Journal">
+            <Tab.Screen name="Analyse" component={AnalyseStackScreen} options={tabOptions('mountain', 'Analyse')} />
+            <Tab.Screen name="Journal" component={JournalStackScreen} options={tabOptions('journal', 'Journal')} />
+            {/* <Tab.Screen name="Manage" component={ManageStackScreen} options={tabOptions('pencil', 'Manage')} /> */}
+            <Tab.Screen name="SettingsTab" component={SettingsStackScreen} options={tabOptions('sliders', 'Settings')} />
+          </Tab.Navigator>
     </NavigationContainer>
     </SafeContent>
     }
@@ -170,6 +129,19 @@ const MyStack = () => {
     </SafeAreaProvider>
   );
 };
+
+/* The icon of the current tab is darker, with a gold dot below. */
+function tabOptions(icon, label) {
+  return {
+    tabBarAccessibilityLabel: label,
+    tabBarIcon: ({ focused }) => (
+      <View style={styles.tab}>
+        <Icon name={icon} size={26} colour={focused ? Theme.ink : Theme.inkFaint} weight={focused ? 2 : 1.7} />
+        <View style={[styles.tabDot, focused && styles.tabDotFocused]} />
+      </View>
+    ),
+  };
+}
 
 /*
 * Keeps the screens below the status bar and the notch. Both iOS and Android now draw apps edge to edge.
@@ -204,44 +176,27 @@ const MainView = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: Theme.bar,
+    backgroundColor: Theme.mist,
     borderTopWidth: 0,
     elevation: 0,
   },
-
-  button_footer: {
-    backgroundColor: "transparent",
-//      bottom: 0 ,
-    flex: 1,
+  tabItem: {
+    paddingTop: 8,
   },
-
-buttonsTypeQuestions: {
-  margin:30,
-  borderWidth: 1,
-  borderColor: "#999",
-  borderRadius: 50,
-  padding:10,
-},
-
-  button_footer2: {
-    justifyContent: 'center',
+  tab: {
+    width: 44,
+    height: 40,
     alignItems: 'center',
-    backgroundColor: "transparent",
-    width:"100%",
-    borderRadius:60
+    gap: 6,
   },
-
-  shadowFrame:
-  {
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 10,
-      height: 10,
-    },
-    shadowOpacity: 0.65,
-    shadowRadius: 13.84,
-    elevation: 6,
-  }
+  tabDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+  },
+  tabDotFocused: {
+    backgroundColor: Theme.gold,
+  },
 });
 
 export default MyStack;

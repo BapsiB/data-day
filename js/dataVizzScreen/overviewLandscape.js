@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { G, Path } from 'react-native-svg';
 import { mountainRamp } from '../theme';
 import Landscape, { GoldDot, Label, Mountain, Pill } from './landscape/landscape';
-import { formatDay, ridgeOutline, ridges, rollingAverage } from './landscape/geometry';
+import { formatDay, ridgeOutline, ridges, rollingAverage, withFoothills } from './landscape/geometry';
 import { getPoints, isYesNoQuestion, shorten } from './landscape/questionValues';
 
-const HEIGHT = 340;
-const HORIZON = 262;
-const TOP = 88;
+const HEIGHT = 316;
+const HORIZON = 248;
+const TOP = 72;
 const DAYS = 90;
 const MIN_DAYS = 14;
 const DOT_HEIGHT = 24; // gap between a summit and its dot.
@@ -25,8 +25,7 @@ const OverviewLandscape = ({ questions, width }) => {
 
   if (!series.length) {
     return (
-      <Landscape width={width} height={HEIGHT} horizon={HORIZON} title="all questions"
-        front={<Label size={13} x={width / 2} y={HORIZON - 90} textAnchor="middle">your mountains will grow with your answers</Label>} />
+      <Landscape width={width} height={HEIGHT} horizon={HORIZON} accessibilityLabel="no answers yet" />
     );
   }
 
@@ -43,9 +42,11 @@ const OverviewLandscape = ({ questions, width }) => {
     const high = Math.max(...values);
     const size = (HORIZON - TOP) * (series.length > 1 ? 1 - 0.55 * i / (series.length - 1) : 1);
     const getY = (value) => HORIZON - size * (high > low ? 0.12 + 0.88 * (value - low) / (high - low) : 0.5);
-    const ranges = ridges(average).map((range) => ridgeOutline(range, getX, getY, HORIZON));
-    // the dot stays away from the sides of the picture.
-    const inside = ranges.flat().filter(([x]) => x > 12 && x < width - 12);
+    const parts = ridges(average);
+    const outlines = parts.map((range) => ridgeOutline(range, getX, getY, HORIZON));
+    const ranges = outlines.map((outline, j) => withFoothills(outline, parts[j], from, to, HORIZON, width / 12));
+    // the dot stands above a real day, away from the sides of the picture.
+    const inside = outlines.flat().filter(([x]) => x > 12 && x < width - 12);
     const summit = inside.length ? inside.reduce((best, p) => p[1] < best[1] ? p : best) : null;
     return { question, ranges, summit, ramp: mountainRamp(question.getColour()) };
   });
@@ -74,18 +75,15 @@ const OverviewLandscape = ({ questions, width }) => {
   return (
     <Landscape
       width={width} height={HEIGHT} horizon={HORIZON}
-      title="all questions"
-      subtitle={selected ? null : 'tap a mountain'}
       onPick={pick}
       accessibilityLabel={`${mountains.length} questions from ${formatDay(from, true)} to ${formatDay(to, true)}: ${mountains.map((m) => m.question.text).join(', ')}`}
       front={
         <G>
           <Label x={20} y={HORIZON + 30}>{formatDay(from)}</Label>
           <Label x={width - 20} y={HORIZON + 30} textAnchor="end">{formatDay(to)}</Label>
-          <Label x={width / 2} y={HORIZON + 58} size={10.5} textAnchor="middle">each mountain has its own scale · dots: highest point</Label>
           {selected && selected.summit && (
             <Pill x={selected.summit[0]} y={selected.summit[1] - DOT_HEIGHT - 6} width={width}
-              colour={selected.question.getColour()} text={shorten(selected.question.text, 38)} />
+              colour={selected.question.getColour()} text={shorten(selected.question.text, 36)} />
           )}
         </G>
       }

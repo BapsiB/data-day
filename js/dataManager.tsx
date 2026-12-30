@@ -219,6 +219,17 @@ class DataManager {
         this.callQuestionsCallbacks();
     };
 
+    /* The list is saved in the order in which it is shown. Questions which are not given (the notes) go last. */
+    reorderQuestions = (orderedIds: string[]): void => {
+        const ordered = orderedIds
+            .map(id => this.getQuestionWithId(id))
+            .filter((question): question is Question => question !== null);
+        const others = this.listQuestions.filter(question => !ordered.includes(question));
+        this.listQuestions = [...ordered, ...others];
+        this.saveListQuestions();
+        this.callQuestionsCallbacks();
+    };
+
     setQuestionVisibility = (questionId: string, visibility: boolean): void => {
         this.questionsSettings[questionId] = { visibility: visibility };
         this._storeData("@questionsSettings", this.questionsSettings);
@@ -288,6 +299,7 @@ class DataManager {
         }
 
         lDayData = lDayData.filter(item => item.id !== questionID);
+        this.daysData.set(lDateStr, lDayData);
 
         this._storeData(lTagStoring, lDayData);
 
