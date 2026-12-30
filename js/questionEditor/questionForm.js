@@ -114,16 +114,13 @@ const Preview = ({ draft, change }) => {
   }
 };
 
-/* A slope going from the lowest to the highest answer, which are both editable. */
+/* A slope going from the lowest to the highest answer, which are both editable at its ends. */
 const Limits = ({ limits, colour, isValid, numeric, hints = ['', ''], onChange }) => {
   const [ridge, foot] = mountainRamp(colour);
-  const field = (key, hint, label, textAlign) => (
-    <TextInput
-      style={[styles.limit, { textAlign }, !isValid && styles.limitWrong]}
+  const field = (key, hint, label) => (
+    <LimitField
       value={limits[key]} onChangeText={(text) => onChange({ ...limits, [key]: text })}
-      placeholder={hint} placeholderTextColor="#a8979b" selectionColor={colour}
-      keyboardType={numeric ? 'numbers-and-punctuation' : 'default'} returnKeyType="done"
-      maxLength={numeric ? 6 : 24} accessibilityLabel={label}
+      numeric={numeric} hint={hint} label={label} colour={colour} isValid={isValid} isRight={key === 'max'}
     />
   );
   return (
@@ -138,10 +135,27 @@ const Limits = ({ limits, colour, isValid, numeric, hints = ['', ''], onChange }
         <Path d="M0,45C70,43 110,34 160,24C200,16 240,6 280,2V48H0Z" fill="url(#slope)" />
       </Svg>
       <View style={styles.limitFields}>
-        {field('min', hints[0], 'lowest answer', 'left')}
-        {field('max', hints[1], 'highest answer', 'right')}
+        {field('min', hints[0], 'lowest answer')}
+        {field('max', hints[1], 'highest answer')}
       </View>
     </View>
+  );
+};
+
+/* A small pill to type in: a number, or a few words. */
+const LimitField = ({ value, onChangeText, numeric, hint, label, colour, isValid, isRight }) => {
+  const [isFocused, setIsFocused] = useState(false);
+  const numberWidth = Math.max(64, 40 + 12 * value.length); // an input doesn't reliably grow with its text.
+  return (
+    <TextInput
+      style={[styles.limit, numeric ? [styles.limitNumber, { width: numberWidth }] : styles.limitWords, !numeric && isRight && styles.limitRight,
+        isFocused && { borderColor: colour }, !isValid && styles.limitWrong]}
+      value={value} onChangeText={onChangeText} selectTextOnFocus={numeric}
+      onFocus={() => setIsFocused(true)} onBlur={() => setIsFocused(false)}
+      placeholder={hint} placeholderTextColor="#a8979b" selectionColor={colour}
+      keyboardType={numeric ? 'numbers-and-punctuation' : 'default'} returnKeyType="done"
+      maxLength={numeric ? 6 : 24} accessibilityLabel={label}
+    />
   );
 };
 
@@ -205,22 +219,36 @@ const styles = StyleSheet.create({
     backgroundColor: Theme.line,
   },
   limits: {
-    height: PREVIEW_HEIGHT,
+    gap: 12,
   },
   limitFields: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: 24,
+    gap: 12,
   },
   limit: {
-    flex: 1,
-    height: 40,
-    padding: 0,
+    height: Theme.touch,
+    paddingHorizontal: 16,
+    paddingVertical: 0,
+    borderRadius: Theme.touch / 2,
+    borderWidth: 1,
+    borderColor: Theme.line,
+    backgroundColor: Theme.mist,
     fontFamily: Theme.fontBold,
     fontSize: 16,
     color: Theme.ink,
   },
+  limitNumber: {
+    textAlign: 'center',
+  },
+  limitWords: {
+    flex: 1,
+  },
+  limitRight: {
+    textAlign: 'right',
+  },
   limitWrong: {
+    borderColor: Theme.danger,
     color: Theme.danger,
   },
   colours: {

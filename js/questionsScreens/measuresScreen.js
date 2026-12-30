@@ -58,19 +58,24 @@ const MeasuresScreen = ({ navigation }) => {
     }
   };
 
+  const addButton = (
+    <TouchableOpacity style={[styles.add, isEditMode && styles.addAbove]} onPress={addQuestion} activeOpacity={0.5} accessibilityRole="button" accessibilityLabel="add a question">
+      <Icon name="plus" colour={Theme.inkSoft} />
+    </TouchableOpacity>
+  );
+
   const footer = (
     <View>
       {isEditMode
         ? notes.map((note) => <QuestionButtonEdit key={note.id} question={note} onPress={() => editQuestion(note.id)} />)
         : notes.map((note) => <Note key={note.id} note={note} text={DataManager.getAnswerForQuestion(note.id, date)} onPress={() => answer(note.id)} />)}
-      <TouchableOpacity style={styles.add} onPress={addQuestion} activeOpacity={0.5} accessibilityRole="button" accessibilityLabel="add a question">
-        <Icon name="plus" colour={Theme.inkSoft} />
-      </TouchableOpacity>
+      {!isEditMode && addButton}
     </View>
   );
 
   const list = {
     data: questions,
+    ListHeaderComponent: isEditMode ? addButton : null,
     ListFooterComponent: footer,
     contentContainerStyle: styles.list,
     showsVerticalScrollIndicator: false,
@@ -197,6 +202,9 @@ const styles = StyleSheet.create({
     borderColor: '#d5c0b8',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  addAbove: {
+    marginBottom: Theme.gap,
   },
 });
 
