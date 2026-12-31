@@ -1,4 +1,4 @@
-# Day Data
+# Data Day
 
 A data journal for iOS and Android. You choose the questions, answer them every day, and watch your answers grow into a landscape.
 
